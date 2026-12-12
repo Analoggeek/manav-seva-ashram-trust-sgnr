@@ -1,1 +1,17 @@
-{"name":"मानव सेवा आश्रम ट्रस्ट","short_name":"मानव सेवा आश्रम","description":"सेवा, संवेदना और सम्मान","start_url":"/","display":"standalone","background_color":"#f8f7ef","theme_color":"#1c4937","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "मानव सेवा आश्रम ट्रस्ट, श्रीगंगानगर",
+  "short_name": "मानव सेवा आश्रम",
+  "lang": "hi",
+  "dir": "ltr",
+  "description": "बौद्धिक रूप से दिव्यांग जनों और बेसहारा बुजुर्गों के लिए समर्पित ट्रस्ट — सेवा, देखभाल और सम्मान।",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f3e9",
+  "theme_color": "#7c1436",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
