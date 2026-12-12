@@ -1,9 +1,47 @@
-# मानव सेवा आश्रम ट्रस्ट
+# मानव सेवा आश्रम ट्रस्ट, श्रीगंगानगर — वेबसाइट
 
-Run with Node.js 18 or newer:
+बौद्धिक रूप से दिव्यांग जनों और बेसहारा बुजुर्गों के लिए समर्पित अस्पताल एवं आश्रय की दिशा में काम करने वाले ट्रस्ट की आधिकारिक वेबसाइट।
+
+## तकनीकी जानकारी
+
+- Node.js 18+ (कोई बाहरी npm निर्भरता नहीं)
+- स्थिर HTML पेज + `style.css` + थोड़ी-सी JavaScript
+- गैलरी के लिए छोटा JSON API; अपलोड `data/uploads` में सुरक्षित रहते हैं
+- फ़ॉन्ट Google Fonts से (Tiro Devanagari Hindi, Mukta); नेटवर्क उपलब्ध न हो तो सिस्टम फ़ॉन्ट इस्तेमाल होते हैं
+
+## चलाना
 
 ```sh
 ADMIN_PASSWORD='choose-a-strong-password' npm start
 ```
 
-Open http://localhost:3000. The gallery admin is at `/admin`. Set `ADMIN_PASSWORD` in the hosting environment before using the admin panel. Uploaded photos are compressed in the browser and stored in `data/uploads`; use persistent storage for this directory in production and back it up. Sessions are kept in memory and expire after eight hours or a server restart. Run behind HTTPS in production. Donation payment details and trustee/donor names should only be added after they have been verified by the trust.
+फिर <http://localhost:3000> खोलें। गैलरी प्रबंधन `/admin` पर है।
+
+## पेज
+
+| पथ | विवरण |
+| --- | --- |
+| `/` | होम — परिचय, सेवा क्षेत्र, आयोजन, पदाधिकारी, भूमि दान |
+| `/about` | ट्रस्ट परिचय, सिद्धांत, पदाधिकारी, मुख्य अतिथि, चिकित्सक, सूचना पत्रक |
+| `/gallery` | गैलरी (एडमिन द्वारा जोड़ी गई तस्वीरें) |
+| `/donate` | सहयोग के विकल्प और सत्यापन की सूचना |
+| `/contact` | पता, फोन नंबर, मुलाकात की जानकारी |
+| `/admin` | गैलरी प्रबंधन (पासवर्ड से सुरक्षित) |
+
+## सामग्री और तस्वीरें
+
+- पदाधिकारियों, मुख्य अतिथियों और चिकित्सकों की तस्वीरें ट्रस्ट के मूल सूचना पत्रक (`public/trust-banner.jpg`) से काटकर साफ़ की गई हैं और `public/people/` में रखी गई हैं।
+- चिन्ह (emblem) `public/emblem.png` (पारदर्शी PNG) में है; ऐप आइकन इसी चिन्ह से बने हैं।
+- फोन नंबर और पदनाम सूचना पत्रक से लिए गए हैं। प्रकाशन से पहले ट्रस्ट से पुष्टि कर लें।
+- भुगतान/बैंक विवरण जान-बूझकर नहीं जोड़े गए हैं; सहयोग पेज पर सत्यापन की सलाह दी गई है। सत्यापित विवरण मिलने पर ही जोड़ें।
+
+## प्रोडक्शन नोट्स
+
+- `ADMIN_PASSWORD` हमेशा मजबूत रखें; यह सेट न हो तो एडमिन लॉगिन बंद रहता है।
+- `data/uploads` को स्थायी स्टोरेज पर रखें और उसका बैकअप लें।
+- साइट को HTTPS के पीछे चलाएँ (सत्र कुकी तब `Secure` हो जाती है)।
+- सर्वर सुरक्षा हेडर (CSP, nosniff, frame-options), लॉगिन प्रयास सीमा और पाथ ट्रैवर्सल सुरक्षा के साथ आता है।
+
+## सामग्री बदलना
+
+सारे पेज `public/` में अलग-अलग HTML फ़ाइलों के रूप में हैं। नया पेज जोड़ने पर `server.js` के `PAGES` मैप में उसका रास्ता जोड़ें। नेविगेशन हर पेज में अलग है, इसलिए उसे सभी फ़ाइलों में एक साथ बदलें।
