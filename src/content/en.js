@@ -80,7 +80,16 @@ module.exports = {
     offlineBody:
       'Your connection is off or very weak. Pages you have opened before may still be available offline.',
     offlineRetry: 'Try again',
-    backToCached: 'Open saved pages'
+    backToCached: 'Open saved pages',
+    installFab: 'Install the app',
+    galleryFab: 'Gallery',
+    viewerClose: 'Close',
+    viewerPrev: 'Previous photo',
+    viewerNext: 'Next photo',
+    viewerOf: 'of',
+    viewerHint: 'Tap a photo to see it larger',
+    phBadge: 'From the poster',
+    openImage: 'Open photo'
   },
 
   nav: [
@@ -88,6 +97,7 @@ module.exports = {
     { key: 'about', href: '/about', label: 'About the Trust', short: 'About', icon: 'info' },
     { key: 'activities', href: '/activities', label: 'Services & Activities', short: 'Services', icon: 'heart' },
     { key: 'involved', href: '/get-involved', label: 'Get Involved', short: 'Join in', icon: 'users' },
+    { key: 'gallery', href: '/gallery', label: 'Gallery', short: 'Gallery', icon: 'image' },
     { key: 'contact', href: '/contact', label: 'Contact', short: 'Contact', icon: 'mail' },
     { key: 'faq', href: '/faq', label: 'FAQ', short: 'FAQ', icon: 'help' }
   ],
@@ -118,27 +128,40 @@ module.exports = {
         ['Registration office', ph('Add the registration office')],
         ['Registration date', ph('Add the date')],
         ['Location', 'Sri Ganganagar, Rajasthan, India'],
+        ['Hospital site', 'Near 37 GG Ghudduwala and Jodhewala 28 GG'],
         ['Certificate', ph('Add a copy of the certificate')]
       ],
       aboutKicker: 'About the trust',
       aboutTitle: 'A name is the first sentence of a story.',
       aboutBody: [
-        'Manav Seva Ashram — the name stands for the idea of service to people. It is a registered trust, registered in Sri Ganganagar, Rajasthan, with registration number <b>202401103039492</b>.',
-        'The trust’s aims, history, working area and office bearers will be published here as soon as the trust provides verified information. Until a fact is confirmed in writing we do not fill the gap — not with a number, an address or a claim.'
+        'Manav Seva Ashram (Trust), Sri Ganganagar — registration number <b>202401103039492</b>. Construction of a hospital has begun near Sri Ganganagar, close to 37 GG Ghudduwala and the Kalyan Bhoomi at Jodhewala 28 GG. The hospital is dedicated to people with intellectual disabilities and to destitute elderly people.',
+        'The land was donated by <b>Bhamashah Mohan Lal Madan</b> and his whole family. The trust also holds free medical camps from time to time and will organise mass marriages for girls from families with limited means.'
       ],
       aboutPoints: [
-        ['A registered trust', 'Registered in Rajasthan, India — number 202401103039492.'],
-        ['One place for information', 'Services, activities and contact, in plain language.'],
-        ['Transparency', 'Clear placeholders instead of unverified claims.']
+        ['For people with disabilities and the elderly', 'A hospital dedicated to people with intellectual disabilities and destitute elderly people.'],
+        ['Land donated', 'Construction on land donated by Bhamashah Mohan Lal Madan and his family.'],
+        ['Free of charge', 'Medical camps, specialist consultations and medicines at no cost.']
       ],
       servicesKicker: 'Where the work is',
       servicesTitle: 'Services & activities',
-      servicesLead:
-        'The trust’s services will be listed here once they are verified. The cards below are ready for that information.',
+      servicesLead: 'Hospital construction, free medical camps and mass marriages, as announced on the trust’s published poster.',
       services: [
-        { n: '01', title: ph('Add the service name'), body: ph('Add the service description') },
-        { n: '02', title: ph('Add the service name'), body: ph('Add who it is for') },
-        { n: '03', title: ph('Add the service name'), body: ph('Add how to apply or get in touch') }
+        {
+          n: '01',
+          title: 'Hospital construction',
+          body:
+            'Construction of a hospital has begun near 37 GG Ghudduwala and the Kalyan Bhoomi at Jodhewala 28 GG — dedicated to people with intellectual disabilities and destitute elderly people.'
+        },
+        {
+          n: '02',
+          title: 'Free medical camps',
+          body: 'Camps for patients who need them, with specialist doctors present and medicines for all illnesses free of charge.'
+        },
+        {
+          n: '03',
+          title: 'Mass marriages',
+          body: 'The trust will also organise mass marriages for girls from families with limited financial means.'
+        }
       ],
       servicesFoot: 'Contact the trust to share information about its services.',
       involvedKicker: 'Support',
@@ -172,6 +195,22 @@ module.exports = {
         'Pages you have opened work offline too',
         'No form data is ever stored'
       ],
+      campTitle: 'Free medical camp',
+      campLead:
+        'A free medical camp is being held for patients who need it. Specialist doctors are present and medicines for all illnesses are given free of charge.',
+      campPoints: [
+        'Dr. Sanjeev Chugh — M.B.B.S., M.D. (Chest Physician): diabetes, blood pressure, respiratory disease and asthma.',
+        'Dr. Sandeep Garg — M.D. (Neuropsychiatry): mental illness, headaches, de-addiction and sexual health.',
+        'Medicines for all illnesses are free.',
+        'More specialist camps will be held from time to time.'
+      ],
+      campFoot: 'Confirm the timing with the trust before travelling to a camp.',
+      teamKicker: 'Our people',
+      teamTitle: 'President, secretary, treasurer and specialists',
+      teamLead: 'The trust’s office bearers and doctors, as listed on its published poster.',
+      galleryKicker: 'Gallery',
+      galleryTitle: 'The trust in pictures',
+      galleryLead: 'Photos from events and activities, with a full-screen viewer.',
       contactKicker: 'Contact',
       contactTitle: 'When you want to talk',
       contactBody:
@@ -199,28 +238,39 @@ module.exports = {
         ['Trust name', 'Manav Seva Ashram (Trust)'],
         ['Registration No.', 'reg'],
         ['Location', 'Sri Ganganagar, Rajasthan, India'],
+        ['Hospital site', 'Near 37 GG Ghudduwala and Jodhewala 28 GG'],
         ['Registration Act', ph('Add the Act name')],
         ['Registration office', ph('Add the registration office')],
         ['Registration date', ph('Add the date')],
+        ['Hospital site', 'Near 37 GG Ghudduwala and the Kalyan Bhoomi at Jodhewala 28 GG'],
         ['Year established', ph('Add the year')],
         ['PAN', ph('Add the PAN')],
         ['Tax status (12A/80G)', ph('Add with the certificate')]
       ],
       purposeTitle: 'Aims',
-      purposeLead:
-        'The trust’s aims are recorded in its trust deed. A verified copy will be summarised here in simple language.',
-      purposeItems: [ph('Add aim 1'), ph('Add aim 2'), ph('Add aim 3')],
+      purposeLead: 'The aims stated on the trust’s published poster, in plain language:',
+      purposeItems: [
+        'To build and run a hospital dedicated to people with intellectual disabilities and destitute elderly people.',
+        'To hold free medical camps for patients who need them, with specialist doctors present and medicines for all illnesses given free of charge.',
+        'To organise mass marriages for girls from families with limited financial means.'
+      ],
+      landTitle: 'Land donation',
+      landBody:
+        'The land for the hospital was donated by Bhamashah Mohan Lal Madan and his whole family. The trust records its gratitude to them.',
       peopleTitle: 'Office bearers and members',
       peopleLead:
-        'Names, roles and contact details of office bearers are published only after the trust confirms them in writing. We never guess a person’s name or number.',
-      peopleRows: [
-        ['Chairperson', ph('Add name and contact')],
-        ['Secretary', ph('Add name and contact')],
-        ['Treasurer', ph('Add name and contact')],
-        ['Other members', ph('Add names')]
-      ],
+        'Names, roles and contact numbers as published on the trust’s poster (13 December 2026). Photos and short profiles are on this page.',
+      peopleGroups: {
+        core: 'Office bearers',
+        medical: 'Doctors',
+        guest: 'Chief guests at the event'
+      },
+      peopleNote:
+        'Before calling any number listed here, remember: the trust never asks for an OTP, bank password or card details over the phone.',
       docsTitle: 'Documents and transparency',
       docsLead: 'Links to these documents will be added once they are available publicly.',
+      biosTitle: 'About the office bearers and specialists',
+      biosLead: 'Short profiles based on the poster; the photographs come from the trust’s poster.',
       docs: [
         ['Registration certificate', ph('Add a copy')],
         ['Trust deed / rules', ph('Add a copy')],
@@ -238,17 +288,56 @@ module.exports = {
       kicker: 'Services & activities',
       titleHtml: 'The work itself, <em>listed here</em>.',
       intro:
-        'The trust’s services, camps and programmes will be listed here after the trust confirms them. We do not publish old or guessed details.',
+        'The trust’s services and activities, as described on its published poster. This page is updated when new information arrives.',
       serviceTitle: 'Services',
       services: [
-        { n: '01', title: ph('Add the service name'), rows: [['Details', ph('Add the service description')], ['Who it is for', ph('Add the beneficiaries')], ['How to join', ph('Add the process')]] },
-        { n: '02', title: ph('Add the service name'), rows: [['Details', ph('Add the service description')], ['Who it is for', ph('Add the beneficiaries')], ['How to join', ph('Add the process')]] },
-        { n: '03', title: ph('Add the service name'), rows: [['Details', ph('Add the service description')], ['Who it is for', ph('Add the beneficiaries')], ['How to join', ph('Add the process')]] }
+        {
+          n: '01',
+          title: 'Hospital construction',
+          rows: [
+            ['Details', 'Construction has begun near 37 GG Ghudduwala and the Kalyan Bhoomi at Jodhewala 28 GG.'],
+            ['Who it is for', 'People with intellectual disabilities and destitute elderly people.'],
+            ['Land', 'Donated by Bhamashah Mohan Lal Madan and his family.']
+          ]
+        },
+        {
+          n: '02',
+          title: 'Free medical camps',
+          rows: [
+            ['Details', 'Camps for patients who need them, with specialist doctors present.'],
+            ['What is provided', 'Medicines for all illnesses, free of charge.'],
+            ['Specialists', 'Dr. Sanjeev Chugh (M.B.B.S., M.D. Chest Physician) and Dr. Sandeep Garg (M.D. Neuropsychiatry).']
+          ]
+        },
+        {
+          n: '03',
+          title: 'Mass marriages',
+          rows: [
+            ['Details', 'The trust will organise mass marriages for girls from families with limited financial means.'],
+            ['Status', 'Date and application process will be added once announced.'],
+            ['Next update', ph('Add date and process')]
+          ]
+        }
       ],
-      eventTitle: 'Upcoming activities',
-      eventEmptyTitle: 'Nothing listed at the moment',
-      eventEmptyBody:
-        'When the trust announces a programme, camp or meeting and confirms the details, the date, time and place will appear here.',
+      quote:
+        'More such medical camps will be held by specialists from time to time. Medicines for all illnesses are provided free of charge.',
+      quoteSource: 'From the trust’s poster, 13 December 2026',
+      eventTitle: 'Programmes',
+      events: [
+        {
+          day: '13',
+          month: 'December',
+          year: '2026',
+          time: '10:15 am',
+          title: 'Sukhmani Sahib Paath',
+          body:
+            'All residents of Jodhewala and Sagarwala, and everyone living in the surrounding areas, are invited to join on this auspicious occasion.',
+          place: 'Near 37 GG Ghudduwala and Jodhewala 28 GG',
+          tag: 'Free medical camp announced on the same day'
+        }
+      ],
+      eventEmptyTitle: 'Nothing else listed at the moment',
+      eventEmptyBody: 'A new date, time and place will appear here once announced.',
       eventEmptyCta: 'See ways to join in',
       helpTitle: 'Know something about the services?',
       helpBody: 'If you have accurate information about a service, camp or activity, send it through the contact page.'
@@ -298,20 +387,21 @@ module.exports = {
       kicker: 'Contact',
       titleHtml: 'Talk to <em>us</em>.',
       intro:
-        'Verified address, phone, email and visiting hours will be added here. Until then no phone number or address is published on this site.',
+        'The hospital site, phone numbers of office bearers, and visiting information. Email and visiting hours will be added when available.',
       cards: [
-        { icon: 'pin', label: 'Address', value: ph('Add the address'), action: 'directions' },
-        { icon: 'phone', label: 'Phone', value: ph('Add the phone number'), action: 'call' },
-        { icon: 'whatsapp', label: 'WhatsApp', value: ph('Add the WhatsApp number'), action: 'whatsapp' },
+        { icon: 'pin', label: 'Hospital site', value: 'Near 37 GG Ghudduwala, by the Kalyan Bhoomi at Jodhewala 28 GG, Sri Ganganagar (Rajasthan)', action: 'directions' },
         { icon: 'mail', label: 'Email', value: ph('Add the email'), action: 'email' },
         { icon: 'clock', label: 'Visiting hours', value: ph('Add the hours'), action: null }
       ],
+      phoneTitle: 'Phone numbers of office bearers',
+      phoneLead: 'Numbers as published on the poster. If one does not answer, try another office bearer.',
+      phoneNote: 'Remember: the trust never asks for an OTP, bank password or card details over the phone.',
       visitTitle: 'Before you visit',
       visitBody:
-        'For a visit, documents or any matter about support, please get a time on the phone first. The buttons here become active once contact details are available.',
+        'The hospital is under construction, so please get a time on the phone before visiting. For documents or support, get in touch first as well.',
       sendTitle: 'Send information or a correction',
       sendBody:
-        'Content on this site comes from the trust. To send a fact or point out a correction, write or call directly once email and phone details are available.',
+        'Content on this site comes from the trust. To send a fact or point out a correction, contact an office bearer directly.',
       sendStep: [
         'Write from an official trust address.',
         'The information is checked before it is published.',
@@ -424,6 +514,34 @@ module.exports = {
       stillTitle: 'Your question is not here?',
       stillBody: 'The contact page explains how to send us information.'
     }
+  },
+
+  peopleBios: {
+    'gurpreet-singh': 'Patron of the trust (Soni Baba ji), guiding its work and its links with the community.',
+    'amarinder-singh': 'President of the trust, responsible for construction and events; the first point of contact for information or support.',
+    'sanjeev-chugh': 'Secretary of the trust and a doctor (M.B.B.S., M.D. — Chest Physician): diabetes, blood pressure, respiratory disease and asthma; consults at the medical camps.',
+    'kamal-narang': 'Treasurer of the trust. Contact for accounts and support-related information.',
+    'parwinder-singh-soni': 'Press reporter for the trust, handling event information and media coordination.',
+    'om-sukhija': 'Advisor to the trust. Contact for advice and suggestions.',
+    'sandeep-garg': 'Doctor (M.D. — Neuropsychiatry): mental illness, headaches, de-addiction and sexual health; consults at the medical camps.',
+    'mohan-lal-madan': 'Shri Mohan Lal ji Madan (Bhamashah) — head of the family that donated the land for the hospital; chief guest at the event.',
+    'kuldip-indora': 'Chief guest at the event — MP Star Hotels, Hanumangarh.',
+    'rupinder-singh-khurana': 'Chief guest at the event — M.L.A. Padampur.'
+  },
+
+  gallery: {
+    title: 'Gallery',
+    description:
+      'Photo gallery of Manav Seva Ashram (Trust), Sri Ganganagar — events, camps and activities.',
+    kicker: 'Gallery',
+    titleHtml: 'The trust, <em>in pictures</em>.',
+    intro:
+      'Photos from events and activities. Click any photo to open it full screen and move back and forth.',
+    emptyTitle: 'No photos have been added yet',
+    emptyBody: 'Photos are added here once the trust provides them and gives permission.',
+    emptyCta: 'Contact us',
+    adminLink: 'Manage gallery',
+    viewAll: 'See all photos'
   },
 
   notFound: {

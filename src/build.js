@@ -15,6 +15,7 @@ const crypto = require('crypto');
 
 const config = require('./config');
 const pages = require('./pages');
+const { adminPage } = require('./adminPage');
 const R = require('./render');
 
 const ROOT = path.join(__dirname, '..');
@@ -27,6 +28,7 @@ const ROUTES = [
   ['about', '/about', '/about', pages.about],
   ['activities', '/activities', '/activities', pages.activities],
   ['involved', '/get-involved', '/get-involved', pages.involved],
+  ['gallery', '/gallery', '/gallery', pages.gallery],
   ['contact', '/contact', '/contact', pages.contact],
   ['donate', '/donate', '/donate', pages.donate],
   ['faq', '/faq', '/faq', pages.faq]
@@ -61,6 +63,8 @@ function buildHtml() {
       lang === 'hi' ? 'offline.html' : 'en/offline.html',
       pages.offline(c, lang)
     );
+    // private admin page (noindex, not in the sitemap or the service worker)
+    total += write(lang === 'hi' ? 'admin/index.html' : 'en/admin/index.html', adminPage(c, lang));
   }
 
   // /en with no trailing slash → redirect-friendly copy of the English home page

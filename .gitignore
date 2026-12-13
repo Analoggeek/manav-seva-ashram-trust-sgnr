@@ -1,5 +1,9 @@
 node_modules/
 .env
 .DS_Store
-# build/test artefacts
+
+# runtime gallery uploads (never commit user content)
+data/uploads/
+
+# build artefacts
 .arena/

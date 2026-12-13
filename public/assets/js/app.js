@@ -199,6 +199,182 @@
     });
   }
 
+  /* ---------------------------------------------------------- gallery viewer */
+  var galleryList = doc.querySelector('.shots');
+  var viewer = doc.getElementById('viewer');
+
+  /* Live feed: server uploads (/api/gallery) are merged into the static list so
+     an admin upload shows up without rebuilding the site. Form data is never
+     cached — the service worker skips /api/ entirely. */
+  function loadLive(rebuild) {
+    if (!galleryList) return;
+    fetch('/api/gallery', { credentials: 'omit' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) { if (data && data.items && data.items.length) rebuild(data.items); })
+      .catch(function () { /* offline: keep the static list */ });
+  }
+
+  if (galleryList && viewer) {
+    var slides = Array.prototype.slice.call(viewer.querySelectorAll('.slide'));
+    var indexLabel = viewer.querySelector('.js-viewer-index');
+    var prevBtn = viewer.querySelector('.js-viewer-prev');
+    var nextBtn = viewer.querySelector('.js-viewer-next');
+    var current = 0;
+    var lastTrigger = null;
+
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach(function (slide, i) {
+        slide.hidden = i !== current;
+        var img = slide.querySelector('img');
+        if (img && i !== current) img.loading = 'lazy';
+        if (img && i === current) img.loading = 'eager';
+      });
+      if (indexLabel) indexLabel.textContent = String(current + 1);
+      if (prevBtn) prevBtn.disabled = slides.length < 2;
+      if (nextBtn) nextBtn.disabled = slides.length < 2;
+      // keep the focusable controls in sync for screen readers
+      var cap = slides[current].querySelector('.slide-title');
+      if (cap && viewer.getAttribute('aria-labelledby') === 'viewer-title') {
+        viewer.setAttribute('aria-label', cap.textContent);
+      }
+    }
+
+    function open(index, trigger) {
+      lastTrigger = trigger || null;
+      show(index);
+      if (typeof viewer.showModal === 'function') {
+        viewer.showModal();
+      } else {
+        viewer.setAttribute('open', '');
+      }
+      doc.documentElement.classList.add('is-viewing');
+      var close = viewer.querySelector('.js-viewer-close');
+      if (close) close.focus();
+    }
+
+    function close() {
+      if (typeof viewer.close === 'function' && viewer.open) viewer.close();
+      else viewer.removeAttribute('open');
+      doc.documentElement.classList.remove('is-viewing');
+      if (lastTrigger) lastTrigger.focus();
+    }
+
+    galleryList.addEventListener('click', function (event) {
+      var btn = event.target.closest('.shot-btn');
+      if (!btn) return;
+      open(Number(btn.getAttribute('data-index')) || 0, btn);
+    });
+
+    viewer.addEventListener('click', function (event) {
+      if (event.target === viewer) close(); // backdrop
+    });
+
+    viewer.querySelector('.js-viewer-close').addEventListener('click', close);
+    if (prevBtn) prevBtn.addEventListener('click', function () { show(current - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { show(current + 1); });
+
+    viewer.addEventListener('cancel', function () {
+      // let the native close happen, then restore focus on the thumbnail
+      doc.documentElement.classList.remove('is-viewing');
+      if (lastTrigger) setTimeout(function () { lastTrigger.focus(); }, 0);
+    });
+
+    doc.addEventListener('keydown', function (event) {
+      if (!viewer.hasAttribute('open') && !viewer.open) return;
+      if (event.key === 'ArrowLeft') { event.preventDefault(); show(current - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); show(current + 1); }
+      if (event.key === 'Home') { event.preventDefault(); show(0); }
+      if (event.key === 'End') { event.preventDefault(); show(slides.length - 1); }
+    });
+
+    /* swipe left / right on touch screens */
+    var touchX = null;
+    viewer.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 1) touchX = e.touches[0].clientX;
+    }, { passive: true });
+    viewer.addEventListener('touchend', function (e) {
+      if (touchX === null) return;
+      var dx = (e.changedTouches[0].clientX || 0) - touchX;
+      touchX = null;
+      if (Math.abs(dx) < 45) return;
+      show(dx < 0 ? current + 1 : current - 1);
+    }, { passive: true });
+
+    if (slides.length < 2) {
+      if (prevBtn) prevBtn.hidden = true;
+      if (nextBtn) nextBtn.hidden = true;
+    }
+
+    /* merge server-side uploads into this gallery */
+    function appendLive(items) {
+      var limit = Number(galleryList.getAttribute('data-limit')) || 0;
+      var staticCount = slides.length;
+      var merged = items.filter(function (item) {
+        return !Array.prototype.some.call(galleryList.querySelectorAll('img'), function (img) {
+          return img.getAttribute('src') === item.src;
+        });
+      });
+      var room = limit ? Math.max(0, limit - staticCount) : merged.length;
+      merged.slice(0, room).forEach(function (item, order) {
+        var index = slides.length;
+        var title = (item.title && (item.title[LANG] || item.title.hi)) || '';
+        var note = (item.note && (item.note[LANG] || item.note.hi)) || '';
+
+        var li = doc.createElement('li');
+        li.className = 'shot';
+        var btn = doc.createElement('button');
+        btn.className = 'shot-btn';
+        btn.type = 'button';
+        btn.setAttribute('data-index', String(index));
+        btn.setAttribute('aria-haspopup', 'dialog');
+        btn.setAttribute('aria-controls', 'viewer');
+        var img = doc.createElement('img');
+        img.src = item.src;
+        img.alt = title;
+        img.loading = order < 2 ? 'eager' : 'lazy';
+        if (item.width) img.width = item.width;
+        if (item.height) img.height = item.height;
+        var cap = doc.createElement('span');
+        cap.className = 'shot-cap';
+        cap.innerHTML = '<span class="shot-title"></span><span class="shot-date"></span>';
+        cap.querySelector('.shot-title').textContent = title;
+        cap.querySelector('.shot-date').textContent = item.date || '';
+        btn.appendChild(img);
+        btn.appendChild(cap);
+        li.appendChild(btn);
+        galleryList.appendChild(li);
+
+        var fig = doc.createElement('figure');
+        fig.className = 'slide';
+        fig.setAttribute('data-slide', String(index));
+        fig.hidden = true;
+        var fimg = doc.createElement('img');
+        fimg.src = item.src;
+        fimg.alt = title;
+        var fcap = doc.createElement('figcaption');
+        fcap.className = 'slide-cap';
+        fcap.innerHTML = '<span class="slide-title"></span>' + (note ? '<span class="slide-note"></span>' : '');
+        fcap.querySelector('.slide-title').textContent = title;
+        if (note) fcap.querySelector('.slide-note').textContent = note;
+        fig.appendChild(fimg);
+        fig.appendChild(fcap);
+        viewer.querySelector('.viewer-frames').appendChild(fig);
+        slides.push(fig);
+      });
+
+      var counter = viewer.querySelector('.viewer-count');
+      if (counter && slides.length) {
+        counter.innerHTML = '<span class="js-viewer-index">1</span> / ' + slides.length;
+        indexLabel = viewer.querySelector('.js-viewer-index');
+      }
+      if (prevBtn) prevBtn.hidden = slides.length < 2;
+      if (nextBtn) nextBtn.hidden = slides.length < 2;
+    }
+
+    loadLive(appendLive);
+  }
+
   /* ------------------------------------------------------------- offline */
   doc.querySelectorAll('.js-retry').forEach(function (btn) {
     btn.addEventListener('click', function () {

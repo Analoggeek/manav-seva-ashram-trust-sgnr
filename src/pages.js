@@ -3,7 +3,20 @@
 const { esc, txt, isPh } = require('./lib');
 const R = require('./render');
 const config = require('./config');
-const { icon, urlFor, pageHead, defList, sectionHead, installBlock, valueOf } = R;
+const PEOPLE = require('./content/people');
+const {
+  icon,
+  urlFor,
+  pageHead,
+  defList,
+  sectionHead,
+  installBlock,
+  valueOf,
+  peopleByGroup,
+  personCard,
+  galleryBlock,
+  phoneLink
+} = R;
 
 /* ---------------------------------------------------------------- home */
 function home(c, lang) {
@@ -87,6 +100,27 @@ function home(c, lang) {
 
 ${installBlock(c, lang)}
 
+<section class="sec" id="camp">
+  <div class="wrap camp">
+    <div class="camp-copy">
+      <p class="kicker">${esc(c.pages.activities.title)}</p>
+      <h2>${esc(p.campTitle)}</h2>
+      <p class="body-p">${esc(p.campLead)}</p>
+      <ul class="camp-list">
+        ${p.campPoints.map((t) => `<li>${icon('check', 'ico pt-ico')}<span>${esc(t)}</span></li>`).join('\n        ')}
+      </ul>
+      <p class="sec-foot">${esc(p.campFoot)}</p>
+    </div>
+    <div class="camp-badge">
+      <span class="camp-badge-top">${esc(c.pages.activities.eventTitle)}</span>
+      <span class="camp-badge-day">13</span>
+      <span class="camp-badge-month">${esc(c.pages.activities.events[0].month)} 2026</span>
+      <span class="camp-badge-time">${esc(c.pages.activities.events[0].time)}</span>
+      <a class="lnk" href="${urlFor(lang, 'activities')}">${esc(c.cta.activities)}${icon('arrow', 'ico lnk-ico')}</a>
+    </div>
+  </div>
+</section>
+
 <section class="sec sec--tint" id="services">
   <div class="wrap">
     ${sectionHead(c, { kicker: p.servicesKicker, title: esc(p.servicesTitle), lead: p.servicesLead })}
@@ -105,6 +139,29 @@ ${installBlock(c, lang)}
     <div class="card-grid">
         ${ways}
     </div>
+  </div>
+</section>
+
+<section class="sec" id="team">
+  <div class="wrap">
+    ${sectionHead(c, { kicker: p.teamKicker, title: esc(p.teamTitle), lead: p.teamLead })}
+    <div class="people-grid people-grid--home">
+      ${PEOPLE.filter((x) => x.group === 'core').map((x) => personCard(c, x, { compact: true })).join('\n      ')}
+    </div>
+    <p class="sec-foot"><a class="lnk" href="${urlFor(lang, 'about')}#people">${esc(
+    c.pages.about.peopleTitle
+  )}${icon('arrow', 'ico lnk-ico')}</a></p>
+  </div>
+</section>
+
+<section class="sec sec--tint" id="gallery">
+  <div class="wrap">
+    ${sectionHead(c, { kicker: p.galleryKicker, title: esc(p.galleryTitle), lead: p.galleryLead })}
+    ${galleryBlock(c, lang, { limit: 3 })}
+    <p class="sec-foot"><a class="lnk" href="${urlFor(lang, 'gallery')}">${esc(c.gallery.viewAll)}${icon(
+    'arrow',
+    'ico lnk-ico'
+  )}</a></p>
   </div>
 </section>
 
@@ -159,14 +216,25 @@ ${pageHead(c, lang, { crumb: p.title, kicker: p.kicker, titleHtml: p.titleHtml, 
   </div>
 </section>
 
-<section class="sec sec--tint">
-  <div class="wrap">
-    ${sectionHead(c, { title: esc(p.peopleTitle), lead: p.peopleLead })}
-    ${defList(c, p.peopleRows, 'deflist deflist--2col')}
+<section class="sec sec--tint" id="land">
+  <div class="wrap land">
+    <div class="land-mark" aria-hidden="true">${icon('heart', 'ico')}</div>
+    <div>
+      <h2 class="h3">${esc(p.landTitle)}</h2>
+      <p class="body-p">${esc(p.landBody)}</p>
+    </div>
   </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="people">
+  <div class="wrap">
+    ${sectionHead(c, { title: esc(p.peopleTitle), lead: p.peopleLead })}
+    ${peopleByGroup(c, ['core', 'medical', 'guest'])}
+    <p class="sec-foot">${esc(p.peopleNote)}</p>
+  </div>
+</section>
+
+<section class="sec sec--tint">
   <div class="wrap">
     ${sectionHead(c, { title: esc(p.docsTitle), lead: p.docsLead })}
     <div class="doc-grid">
@@ -225,13 +293,38 @@ ${pageHead(c, lang, { crumb: p.title, kicker: p.kicker, titleHtml: p.titleHtml, 
     <div class="svc-list">
       ${services}
     </div>
+
+    <blockquote class="pledge">
+      <p>${esc(p.quote)}</p>
+      <footer>${esc(p.quoteSource)}</footer>
+    </blockquote>
   </div>
 </section>
 
-<section class="sec sec--tint">
+<section class="sec sec--tint" id="events">
   <div class="wrap">
     <h2 class="h3">${esc(p.eventTitle)}</h2>
-    <div class="empty">
+    <div class="ev-list">
+      ${p.events
+        .map(
+          (e) => `<article class="ev">
+        <div class="ev-date">
+          <span class="ev-day">${esc(e.day)}</span>
+          <span class="ev-month">${esc(e.month)}</span>
+          <span class="ev-year">${esc(e.year)}</span>
+        </div>
+        <div class="ev-body">
+          <h3>${esc(e.title)}</h3>
+          <p class="ev-time">${icon('clock', 'ico')}${esc(e.time)}</p>
+          <p>${esc(e.body)}</p>
+          <p class="ev-place">${icon('pin', 'ico')}${esc(e.place)}</p>
+          ${e.tag ? `<p class="ev-tag">${esc(e.tag)}</p>` : ''}
+        </div>
+      </article>`
+        )
+        .join('\n      ')}
+    </div>
+    <div class="empty empty--after">
       <span class="empty-ico">${icon('clock', 'ico')}</span>
       <h3>${esc(p.eventEmptyTitle)}</h3>
       <p>${esc(p.eventEmptyBody)}</p>
@@ -367,6 +460,25 @@ ${pageHead(c, lang, { crumb: p.title, kicker: p.kicker, titleHtml: p.titleHtml, 
     ${R.legend(c)}
     <div class="ccard-grid">
       ${cards}
+    </div>
+
+    <div class="phone-block" id="phones">
+      <h2 class="h3">${esc(p.phoneTitle)}</h2>
+      <p class="body-p">${esc(p.phoneLead)}</p>
+      <ul class="phone-list">
+        ${PEOPLE.filter((x) => (x.phones || []).length)
+          .map(
+            (x) => `<li>
+          <span class="phone-who">
+            <span class="phone-name">${esc(x.name)}</span>
+            <span class="phone-role">${esc(x.role)}</span>
+          </span>
+          <span class="phone-nums">${x.phones.map((n) => phoneLink(n)).join('')}</span>
+        </li>`
+          )
+          .join('\n        ')}
+      </ul>
+      <p class="contact-note">${esc(p.phoneNote)}</p>
     </div>
   </div>
 </section>
@@ -510,6 +622,27 @@ ${pageHead(c, lang, { crumb: p.title, kicker: p.kicker, titleHtml: p.titleHtml, 
   return R.layout({ c, lang, key: 'faq', body, description: p.description, title: p.title });
 }
 
+/* ---------------------------------------------------------------- gallery */
+function gallery(c, lang) {
+  const p = c.gallery;
+
+  const body = `
+${pageHead(c, lang, { crumb: p.title, kicker: p.kicker, titleHtml: p.titleHtml, intro: p.intro })}
+
+<section class="sec">
+  <div class="wrap">
+    ${galleryBlock(c, lang)}
+    <div class="gallery-foot">
+      <p class="sec-foot">${esc(c.ui.viewerHint)}</p>
+      <a class="lnk" href="${urlFor(lang, 'contact')}">${esc(c.gallery.emptyCta)}${icon('arrow', 'ico lnk-ico')}</a>
+    </div>
+  </div>
+</section>
+`;
+
+  return R.layout({ c, lang, key: 'gallery', body, description: p.description, title: p.title });
+}
+
 /* ---------------------------------------------------------------- 404 */
 function notFound(c, lang) {
   const p = c.notFound;
@@ -567,4 +700,4 @@ function offline(c, lang) {
   });
 }
 
-module.exports = { home, about, activities, involved, contact, donate, faq, notFound, offline };
+module.exports = { home, about, activities, involved, contact, donate, faq, gallery, notFound, offline };

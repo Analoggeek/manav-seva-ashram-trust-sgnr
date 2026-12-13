@@ -15,9 +15,11 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const admin = require('./src/admin');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const UPLOAD_DIR = path.join(ROOT, 'data', 'uploads');
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
@@ -47,6 +49,8 @@ const ROUTES = {
   '/about': 'about/index.html',
   '/activities': 'activities/index.html',
   '/get-involved': 'get-involved/index.html',
+  '/gallery': 'gallery/index.html',
+  '/admin': 'admin/index.html',
   '/contact': 'contact/index.html',
   '/donate': 'donate/index.html',
   '/faq': 'faq/index.html',
@@ -56,6 +60,8 @@ const ROUTES = {
   '/en/about': 'en/about/index.html',
   '/en/activities': 'en/activities/index.html',
   '/en/get-involved': 'en/get-involved/index.html',
+  '/en/gallery': 'en/gallery/index.html',
+  '/en/admin': 'en/admin/index.html',
   '/en/contact': 'en/contact/index.html',
   '/en/donate': 'en/donate/index.html',
   '/en/faq': 'en/faq/index.html',
@@ -71,7 +77,7 @@ const SECURITY_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "img-src 'self' data:",
+    "img-src 'self' data: blob:",
     "style-src 'self'",
     "font-src 'self'",
     "script-src 'self'",
@@ -157,16 +163,127 @@ function resolveStatic(pathname) {
 }
 
 const server = http.createServer((req, res) => {
-  try {
-    handle(req, res);
-  } catch (error) {
-    console.error('Request failed:', error);
-    if (!res.headersSent) sendText(res, 500, 'Internal server error');
-    else res.end();
-  }
+  Promise.resolve()
+    .then(() => handle(req, res))
+    .catch((error) => {
+      console.error('Request failed:', error);
+      if (!res.headersSent) sendText(res, 500, 'Internal server error');
+      else res.end();
+    });
 });
 
-function handle(req, res) {
+function readJson(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        reject(Object.assign(new Error('Payload too large'), { status: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'));
+      } catch {
+        reject(Object.assign(new Error('Invalid JSON'), { status: 400 }));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function sendApi(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(
+    status,
+    baseHeaders({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Content-Length': Buffer.byteLength(body)
+    })
+  );
+  res.end(body);
+}
+
+/** Admin + gallery APIs. Returns true when the request was handled. */
+async function handleApi(req, res, pathname) {
+  if (!pathname.startsWith('/api/')) return false;
+  const method = req.method;
+
+  if (pathname === '/api/gallery' && method === 'GET') {
+    sendApi(res, 200, { items: admin.listPublic(), configured: admin.configured });
+    return true;
+  }
+
+  if (pathname === '/api/admin/session' && method === 'GET') {
+    sendApi(res, 200, { authenticated: admin.isAuthorized(req), configured: admin.configured });
+    return true;
+  }
+
+  if (pathname === '/api/admin/login' && method === 'POST') {
+    const body = await readJson(req, 1e4).catch(() => ({}));
+    const result = admin.login(req, res, body.password);
+    sendApi(res, result.status, result.body);
+    return true;
+  }
+
+  if (pathname === '/api/admin/logout' && method === 'POST') {
+    const result = admin.logout(req, res);
+    sendApi(res, result.status, result.body);
+    return true;
+  }
+
+  if (pathname === '/api/admin/images' && method === 'POST') {
+    if (!admin.isAuthorized(req)) return sendApi(res, 401, { error: 'लॉगिन आवश्यक है।' }), true;
+    let body;
+    try {
+      body = await readJson(req, 4e6);
+    } catch (error) {
+      return sendApi(res, error.status || 400, { error: 'अनुरोध पढ़ा नहीं जा सका।' }), true;
+    }
+    const match = String(body.image || '').match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) return sendApi(res, 400, { error: 'केवल JPEG तस्वीरें स्वीकार की जाती हैं।' }), true;
+    try {
+      const entry = admin.saveImage(Buffer.from(match[1], 'base64'), body);
+      return sendApi(res, 201, { item: entry }), true;
+    } catch (error) {
+      return sendApi(res, error.status || 400, { error: error.message }), true;
+    }
+  }
+
+  if (pathname.startsWith('/api/admin/images/') && method === 'DELETE') {
+    if (!admin.isAuthorized(req)) return sendApi(res, 401, { error: 'लॉगिन आवश्यक है।' }), true;
+    const id = decodeURIComponent(pathname.slice('/api/admin/images/'.length));
+    try {
+      return sendApi(res, 200, admin.removeImage(id)), true;
+    } catch (error) {
+      return sendApi(res, error.status || 400, { error: error.message }), true;
+    }
+  }
+
+  if (pathname.startsWith('/api/')) {
+    sendApi(res, 404, { error: 'Not found' });
+    return true;
+  }
+  return false;
+}
+
+async function handle(req, res) {
+  if (req.url.startsWith('/api/')) {
+    const pathname = req.url.split('?')[0];
+    try {
+      if (await handleApi(req, res, pathname)) return;
+    } catch (error) {
+      console.error('API error:', error);
+      if (!res.headersSent) sendApi(res, 500, { error: 'सर्वर में त्रुटि हुई।' });
+      return;
+    }
+  }
+
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
     return sendText(res, 405, 'Method not allowed');
@@ -212,6 +329,15 @@ function handle(req, res) {
       res.writeHead(301, baseHeaders({ Location: (clean || '/') + url.search }));
       return res.end();
     }
+  }
+
+  /* --- uploaded gallery images (never cached as private form data) --- */
+  if (pathname.startsWith('/uploads/')) {
+    const rel = pathname.slice('/uploads/'.length);
+    if (!/^\d{4}-\d{2}\/[a-z0-9-]+\.jpg$/.test(rel)) return sendText(res, 404, 'Not found');
+    const file = path.join(UPLOAD_DIR, rel);
+    if (serveFile(req, res, file, { cache: 'public, max-age=31536000, immutable' })) return;
+    return sendText(res, 404, 'Not found');
   }
 
   /* --- static assets --- */

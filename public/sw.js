@@ -6,7 +6,7 @@
  *   • same-origin assets : stale-while-revalidate
  *   • nothing private is ever stored: /api/* and form POSTs are untouched
  */
-const VERSION = '12c126d5c8';
+const VERSION = '7aac955afd';
 const CACHE = 'msa-' + VERSION;
 const RUNTIME = 'msa-runtime-' + VERSION;
 
@@ -17,6 +17,18 @@ const PRECACHE = [
   "/activities",
   "/apple-touch-icon.png",
   "/assets/css/site.css",
+  "/assets/img/gallery/sukhmani-sahib-paath-13-12-2026.jpg",
+  "/assets/img/people/amarinder-singh.jpg",
+  "/assets/img/people/gurpreet-singh.jpg",
+  "/assets/img/people/kamal-narang.jpg",
+  "/assets/img/people/kuldip-indora.png",
+  "/assets/img/people/mohan-lal-madan.png",
+  "/assets/img/people/om-sukhija.jpg",
+  "/assets/img/people/parwinder-singh-soni.jpg",
+  "/assets/img/people/rupinder-singh-khurana.png",
+  "/assets/img/people/sandeep-garg.jpg",
+  "/assets/img/people/sanjeev-chugh.jpg",
+  "/assets/js/admin.js",
   "/assets/js/app.js",
   "/contact",
   "/donate",
@@ -28,6 +40,7 @@ const PRECACHE = [
   "/en/contact",
   "/en/donate",
   "/en/faq",
+  "/en/gallery",
   "/en/get-involved",
   "/en/offline",
   "/faq",
@@ -41,6 +54,7 @@ const PRECACHE = [
   "/fonts/mukta-latin-600-normal.woff2",
   "/fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2",
   "/fonts/tiro-devanagari-hindi-latin-400-normal.woff2",
+  "/gallery",
   "/get-involved",
   "/icon-192.png",
   "/icon-512.png",

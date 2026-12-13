@@ -23,6 +23,7 @@ const ICONS = {
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   phone2: '<path d="M6.6 3.5h3l1.2 4-2 1.6a12.7 12.7 0 0 0 6.1 6.1l1.6-2 4 1.2v3a2.4 2.4 0 0 1-2.6 2.4A16.9 16.9 0 0 1 4.2 6.1a2.4 2.4 0 0 1 2.4-2.6Z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 4.4-4.3a1.7 1.7 0 0 1 2.4 0l3 3M13.6 15.5l1.9-1.9a1.7 1.7 0 0 1 2.4 0l1.6 1.6"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.7 12h16.6M12 3.6c4.4 4.8 4.4 12 0 16.8M12 3.6c-4.4 4.8-4.4 12 0 16.8"/>'
 };
 
@@ -37,6 +38,7 @@ const PATHS = {
   about: '/about',
   activities: '/activities',
   involved: '/get-involved',
+  gallery: '/gallery',
   contact: '/contact',
   donate: '/donate',
   faq: '/faq',
@@ -110,7 +112,7 @@ function header(c, lang, active) {
 }
 
 function bottomNav(c, lang, active) {
-  const items = ['home', 'about', 'activities', 'involved', 'contact']
+  const items = ['home', 'about', 'activities', 'gallery', 'contact']
     .map((key) => {
       const n = c.nav.find((x) => x.key === key);
       const on = key === active;
@@ -208,6 +210,22 @@ function installDialog(c) {
 </dialog>`;
 }
 
+function fabButtons(c, lang) {
+  const onGallery = false;
+  return `<div class="fabs">
+  <button class="fab fab--install js-install" type="button" aria-haspopup="dialog" aria-controls="install-dialog" title="${esc(
+    c.ui.installFab
+  )}">
+    ${icon('download', 'ico fab-ico')}
+    <span class="fab-txt">${esc(c.ui.installFab)}</span>
+  </button>
+  <a class="fab fab--gallery" href="${urlFor(lang, 'gallery')}" title="${esc(c.ui.galleryFab)}">
+    ${icon('image', 'ico fab-ico')}
+    <span class="fab-txt">${esc(c.ui.galleryFab)}</span>
+  </a>
+</div>`;
+}
+
 /* ------------------------------------------------------------------ layout */
 function layout({ c, lang, key, body, extraHead = '', bodyClass = '', jsonld = true, description, title }) {
   const canonical = `${config.site.url.replace(/\/$/, '')}${urlFor(lang, key)}`;
@@ -264,6 +282,7 @@ ${body}
 ${footer(c, lang)}
 ${bottomNav(c, lang, key)}
 ${installDialog(c)}
+${fabButtons(c, lang)}
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="/assets/js/app.js" defer></script>
 </body>
@@ -395,3 +414,145 @@ module.exports = {
   pageLabel,
   brand
 };
+
+/* ------------------------------------------------------ people & gallery */
+const PEOPLE = require('./content/people');
+const GALLERY = require('./content/gallery');
+
+/** Phone → tel: link in a readable grouped format. */
+function phoneLink(number) {
+  const digits = String(number).replace(/\D/g, '');
+  const shown = digits.length === 10 ? `${digits.slice(0, 5)}&nbsp;${digits.slice(5)}` : digits;
+  return `<a class="tel" href="tel:+91${esc(digits)}">${shown}</a>`;
+}
+
+/** One person card: photo, name, role, doctor details, phones, bio. */
+function personCard(c, person, { compact = false } = {}) {
+  const bio = (c.peopleBios && c.peopleBios[person.id]) || '';
+  const phones = (person.phones || []).map((p) => phoneLink(p)).join('');
+  const meta = [person.qualification, person.note].filter(Boolean).map((m) => esc(m)).join(' · ');
+
+  return `<article class="person${compact ? ' person--compact' : ''}" id="p-${esc(person.id)}">
+  <div class="person-photo">
+    <img src="${esc(person.photo)}" width="180" height="180" alt="${esc(person.name)}" loading="lazy" decoding="async">
+  </div>
+  <div class="person-body">
+    <p class="person-role">${esc(person.role)}</p>
+    <h3 class="person-name">${esc(person.name)}${
+    person.alias ? ` <span class="person-alias">(${esc(person.alias)})</span>` : ''
+  }</h3>
+    ${meta ? `<p class="person-meta">${meta}</p>` : ''}
+    ${person.speciality ? `<p class="person-spec">${esc(person.speciality)}</p>` : ''}
+    ${bio ? `<p class="person-bio">${esc(bio)}</p>` : ''}
+    ${phones ? `<p class="person-phones">${icon('phone', 'ico')}${phones}</p>` : ''}
+  </div>
+</article>`;
+}
+
+function peopleByGroup(c, groups) {
+  return groups
+    .map((group) => {
+      const list = PEOPLE.filter((p) => p.group === group);
+      if (!list.length) return '';
+      const label = c.pages.about.peopleGroups[group] || group;
+      return `<div class="people-group">
+        <h3 class="people-group-title">${esc(label)}</h3>
+        <div class="people-grid">
+          ${list.map((p) => personCard(c, p)).join('\n          ')}
+        </div>
+      </div>`;
+    })
+    .join('\n      ');
+}
+
+/** Gallery grid + full-screen viewer dialog. */
+function galleryBlock(c, lang, { limit = 0 } = {}) {
+  const items = limit ? GALLERY.slice(0, limit) : GALLERY;
+  const total = items.length;
+
+  if (!total) {
+    return `<div class="empty">
+      <span class="empty-ico">${icon('image', 'ico')}</span>
+      <h3>${esc(c.gallery.emptyTitle)}</h3>
+      <p>${esc(c.gallery.emptyBody)}</p>
+      <a class="btn btn--line" href="${urlFor(lang, 'contact')}">${esc(c.gallery.emptyCta)}</a>
+    </div>`;
+  }
+
+  const cells = items
+    .map(
+      (item, i) => `<li class="shot">
+        <button class="shot-btn" type="button" data-index="${i}" aria-haspopup="dialog" aria-controls="viewer">
+          <img src="${esc(item.src)}" width="${item.width}" height="${item.height}"
+            alt="${esc(item.title[lang] || item.title.hi)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async">
+          <span class="shot-cap">
+            <span class="shot-title">${esc(item.title[lang] || item.title.hi)}</span>
+            ${item.date ? `<span class="shot-date">${esc(formatDate(item.date, lang))}</span>` : ''}
+          </span>
+        </button>
+      </li>`
+    )
+    .join('\n        ');
+
+  const slides = items
+    .map(
+      (item, i) => `<figure class="slide" data-slide="${i}"${i === 0 ? '' : ' hidden'}>
+        <img src="${esc(item.src)}" width="${item.width}" height="${item.height}"
+          alt="${esc(item.title[lang] || item.title.hi)}" loading="lazy" decoding="async">
+        <figcaption class="slide-cap">
+          <span class="slide-title">${esc(item.title[lang] || item.title.hi)}</span>
+          ${item.note ? `<span class="slide-note">${esc(item.note[lang] || item.note.hi)}</span>` : ''}
+        </figcaption>
+      </figure>`
+    )
+    .join('\n      ');
+
+  const data = JSON.stringify(
+    items.map((item) => ({
+      src: item.src,
+      title: item.title[lang] || item.title.hi,
+      note: item.note ? item.note[lang] || item.note.hi : '',
+      date: item.date ? formatDate(item.date, lang) : ''
+    }))
+  ).replace(/</g, '\\u003c');
+
+  return `<ul class="shots" data-gallery="${esc(data)}" data-limit="${limit}">
+        ${cells}
+      </ul>
+
+      <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+        <div class="viewer-bar">
+          <p class="viewer-count" id="viewer-title"><span class="js-viewer-index">1</span> / ${total}</p>
+          <button class="viewer-close js-viewer-close" type="button" aria-label="${esc(c.ui.viewerClose)}">${icon(
+    'close',
+    'ico'
+  )}</button>
+        </div>
+        <div class="viewer-stage">
+          <button class="viewer-nav viewer-prev js-viewer-prev" type="button" aria-label="${esc(
+            c.ui.viewerPrev
+          )}">${icon('arrow', 'ico')}</button>
+          <div class="viewer-frames">
+      ${slides}
+          </div>
+          <button class="viewer-nav viewer-next js-viewer-next" type="button" aria-label="${esc(
+            c.ui.viewerNext
+          )}">${icon('arrow', 'ico')}</button>
+        </div>
+      </dialog>`;
+}
+
+function formatDate(iso, lang) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const monthsHi = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+  const monthsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  return lang === 'en' ? `${d} ${monthsEn[m - 1]} ${y}` : `${d} ${monthsHi[m - 1]} ${y}`;
+}
+
+module.exports.phoneLink = phoneLink;
+module.exports.personCard = personCard;
+module.exports.peopleByGroup = peopleByGroup;
+module.exports.galleryBlock = galleryBlock;
+module.exports.formatDate = formatDate;
+module.exports.PEOPLE = PEOPLE;
+module.exports.GALLERY = GALLERY;
