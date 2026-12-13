@@ -1,17 +1,68 @@
 {
-  "name": "मानव सेवा आश्रम ट्रस्ट, श्रीगंगानगर",
+  "id": "/",
+  "name": "मानव सेवा आश्रम (ट्रस्ट), श्रीगंगानगर",
   "short_name": "मानव सेवा आश्रम",
+  "description": "मानव सेवा आश्रम (ट्रस्ट), श्रीगंगानगर की वेबसाइट — ट्रस्ट परिचय, सेवाएँ, सहयोग के तरीके और संपर्क। पंजीकरण संख्या 202401103039492।",
   "lang": "hi",
   "dir": "ltr",
-  "description": "बौद्धिक रूप से दिव्यांग जनों और बेसहारा बुजुर्गों के लिए समर्पित ट्रस्ट — सेवा, देखभाल और सम्मान।",
-  "start_url": "/",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f8f3e9",
-  "theme_color": "#7c1436",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#fdfaf3",
+  "theme_color": "#12503a",
+  "categories": [
+    "education",
+    "social",
+    "nonprofit"
+  ],
+  "prefer_related_applications": false,
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ट्रस्ट परिचय",
+      "short_name": "परिचय",
+      "url": "/about",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "संपर्क",
+      "short_name": "संपर्क",
+      "url": "/contact",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

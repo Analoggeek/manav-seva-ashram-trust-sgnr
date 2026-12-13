@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Sitemap: https://manav-seva-ashram.example.org/sitemap.xml

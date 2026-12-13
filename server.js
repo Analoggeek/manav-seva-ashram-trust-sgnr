@@ -1,30 +1,25 @@
 'use strict';
 
 /**
- * मानव सेवा आश्रम ट्रस्ट — वेबसाइट सर्वर
- * Node.js 18+, कोई बाहरी निर्भरता नहीं।
+ * मानव सेवा आश्रम (ट्रस्ट) — static server
+ * Node.js 18+, no external dependencies.
  *
- * चलाने के लिए:
- *   ADMIN_PASSWORD='strong-password' npm start
+ *   npm run build && npm start
+ *
+ * The site is generated into public/ by src/build.js. This server only serves
+ * those files over clean URLs, with the right security and cache headers, and
+ * keeps the SPA-free 404 / offline behaviour correct.
  */
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const zlib = require('zlib');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const UPLOAD_DIR = path.join(ROOT, 'data', 'uploads');
-
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-
 const PORT = Number(process.env.PORT) || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
-const SESSION_HOURS = 8;
-
-/* ---------------------------------------------------------------- helpers */
+const HOST = process.env.HOST || '0.0.0.0';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -33,173 +28,91 @@ const TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff'
 };
 
-const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.json', '.webmanifest', '.txt', '.svg']);
+const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.json', '.webmanifest', '.txt', '.xml', '.svg']);
 
-const PAGES = {
+/** Clean URL → generated file. Order matters only for readability. */
+const ROUTES = {
   '/': 'index.html',
-  '/about': 'about.html',
-  '/gallery': 'gallery.html',
-  '/donate': 'donate.html',
-  '/contact': 'contact.html',
-  '/admin': 'admin.html'
+  '/about': 'about/index.html',
+  '/activities': 'activities/index.html',
+  '/get-involved': 'get-involved/index.html',
+  '/contact': 'contact/index.html',
+  '/donate': 'donate/index.html',
+  '/faq': 'faq/index.html',
+  '/offline': 'offline.html',
+  '/404': '404.html',
+  '/en': 'en/index.html',
+  '/en/about': 'en/about/index.html',
+  '/en/activities': 'en/activities/index.html',
+  '/en/get-involved': 'en/get-involved/index.html',
+  '/en/contact': 'en/contact/index.html',
+  '/en/donate': 'en/donate/index.html',
+  '/en/faq': 'en/faq/index.html',
+  '/en/offline': 'en/offline.html',
+  '/en/404': 'en/404.html'
 };
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'SAMEORIGIN',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
   'Content-Security-Policy': [
     "default-src 'self'",
     "img-src 'self' data:",
-    "style-src 'self' https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com",
+    "style-src 'self'",
+    "font-src 'self'",
     "script-src 'self'",
     "connect-src 'self'",
+    "manifest-src 'self'",
+    "worker-src 'self'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'self'"
   ].join('; ')
 };
 
-function sendJson(res, status, payload) {
-  const body = JSON.stringify(payload);
-  res.writeHead(status, {
-    ...SECURITY_HEADERS,
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-    'Content-Length': Buffer.byteLength(body)
-  });
-  res.end(body);
+function baseHeaders(extra = {}) {
+  return { ...SECURITY_HEADERS, ...extra };
 }
 
 function sendText(res, status, text, type = 'text/plain; charset=utf-8') {
-  res.writeHead(status, {
-    ...SECURITY_HEADERS,
-    'Content-Type': type,
-    'Content-Length': Buffer.byteLength(text)
-  });
+  res.writeHead(status, baseHeaders({ 'Content-Type': type, 'Content-Length': Buffer.byteLength(text) }));
   res.end(text);
 }
 
-function isHttps(req) {
-  return (req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
-}
-
-/* ---------------------------------------------------------------- sessions */
-
-const sessions = new Map();
-const loginAttempts = new Map();
-
-function sessionToken(req) {
-  const match = (req.headers.cookie || '').match(/(?:^|;\s*)session=([a-f0-9]{64})/);
-  return match ? match[1] : '';
-}
-
-function isAuthorized(req) {
-  const token = sessionToken(req);
-  if (!token) return false;
-  const expires = sessions.get(token);
-  if (!expires || expires < Date.now()) {
-    sessions.delete(token);
-    return false;
-  }
-  return true;
-}
-
-function createSession(req, res) {
-  const token = crypto.randomBytes(32).toString('hex');
-  sessions.set(token, Date.now() + SESSION_HOURS * 3600 * 1000);
-  const secure = isHttps(req) ? '; Secure' : '';
-  res.setHeader(
-    'Set-Cookie',
-    `session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_HOURS * 3600}${secure}`
+function sendJson(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(
+    status,
+    baseHeaders({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body) })
   );
-  return token;
+  res.end(body);
 }
 
-function clearSession(req, res) {
-  const token = sessionToken(req);
-  if (token) sessions.delete(token);
-  res.setHeader('Set-Cookie', 'session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
+function cacheControl(filePath, pathname) {
+  const ext = path.extname(filePath).toLowerCase();
+  if (pathname === '/sw.js') return 'no-cache';
+  if (ext === '.html') return 'no-cache';
+  if (ext === '.woff2' || ext === '.woff') return 'public, max-age=31536000, immutable';
+  if (['.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico'].includes(ext)) return 'public, max-age=604800';
+  if (['.css', '.js'].includes(ext)) return 'public, max-age=3600';
+  return 'public, max-age=3600';
 }
 
-setInterval(() => {
-  const now = Date.now();
-  for (const [token, expires] of sessions) if (expires < now) sessions.delete(token);
-  for (const [ip, record] of loginAttempts) if (record.reset < now) loginAttempts.delete(ip);
-}, 10 * 60 * 1000).unref();
-
-function loginAllowed(ip) {
-  const now = Date.now();
-  const record = loginAttempts.get(ip);
-  if (!record || record.reset < now) {
-    loginAttempts.set(ip, { count: 0, reset: now + 10 * 60 * 1000 });
-    return true;
-  }
-  return record.count < 5;
-}
-
-function noteLoginFailure(ip) {
-  const record = loginAttempts.get(ip) || { count: 0, reset: Date.now() + 10 * 60 * 1000 };
-  record.count += 1;
-  loginAttempts.set(ip, record);
-}
-
-/* ------------------------------------------------------------------ uploads */
-
-function listGallery() {
-  return fs
-    .readdirSync(UPLOAD_DIR)
-    .filter((name) => /^[a-f0-9-]+\.jpg$/.test(name))
-    .sort()
-    .reverse()
-    .map((name) => ({ id: name, url: '/uploads/' + name }));
-}
-
-function readJson(req, limit = 3.5e6) {
-  return new Promise((resolve, reject) => {
-    let size = 0;
-    const chunks = [];
-    req.on('data', (chunk) => {
-      size += chunk.length;
-      if (size > limit) {
-        reject(Object.assign(new Error('File too large'), { status: 413 }));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
-    });
-    req.on('end', () => {
-      try {
-        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'));
-      } catch {
-        reject(Object.assign(new Error('Invalid request'), { status: 400 }));
-      }
-    });
-    req.on('error', reject);
-  });
-}
-
-/* ------------------------------------------------------------------ routing */
-
-function resolveStatic(pathname) {
-  const base = pathname.startsWith('/uploads/') ? UPLOAD_DIR : PUBLIC_DIR;
-  const name = pathname.startsWith('/uploads/') ? pathname.slice('/uploads/'.length) : pathname.slice(1);
-  const file = path.resolve(base, decodeURIComponent(name));
-  if (!file.startsWith(base + path.sep)) return null;
-  return file;
-}
-
-function serveFile(req, res, file, { status = 200, cache = 'public, max-age=3600' } = {}) {
+function serveFile(req, res, file, { status = 200, cache } = {}) {
   let stat;
   try {
     stat = fs.statSync(file);
@@ -209,18 +122,17 @@ function serveFile(req, res, file, { status = 200, cache = 'public, max-age=3600
   if (!stat.isFile()) return false;
 
   const ext = path.extname(file).toLowerCase();
-  const headers = {
-    ...SECURITY_HEADERS,
+  const headers = baseHeaders({
     'Content-Type': TYPES[ext] || 'application/octet-stream',
-    'Cache-Control': cache,
+    'Cache-Control': cache || 'public, max-age=3600',
     'Last-Modified': stat.mtime.toUTCString()
-  };
+  });
 
   const wantsGzip = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
-  if (wantsGzip && COMPRESSIBLE.has(ext) && stat.size > 1024) {
+  if (wantsGzip && COMPRESSIBLE.has(ext) && stat.size > 900) {
     const body = zlib.gzipSync(fs.readFileSync(file));
     headers['Content-Encoding'] = 'gzip';
-    headers['Vary'] = 'Accept-Encoding';
+    headers.Vary = 'Accept-Encoding';
     headers['Content-Length'] = body.length;
     res.writeHead(status, headers);
     res.end(req.method === 'HEAD' ? undefined : body);
@@ -237,30 +149,30 @@ function serveFile(req, res, file, { status = 200, cache = 'public, max-age=3600
   return true;
 }
 
-function servePage(req, res, name, status = 200) {
-  return serveFile(req, res, path.join(PUBLIC_DIR, name), {
-    status,
-    cache: 'no-cache'
-  });
+function resolveStatic(pathname) {
+  const decoded = decodeURIComponent(pathname);
+  const file = path.resolve(PUBLIC_DIR, '.' + path.posix.normalize(decoded));
+  if (file !== PUBLIC_DIR && !file.startsWith(PUBLIC_DIR + path.sep)) return null;
+  return file;
 }
 
-/* ------------------------------------------------------------------- server */
-
 const server = http.createServer((req, res) => {
-  handleRequest(req, res).catch((error) => {
+  try {
+    handle(req, res);
+  } catch (error) {
     console.error('Request failed:', error);
-    if (!res.headersSent) {
-      sendJson(res, 500, { error: 'सर्वर में त्रुटि हुई।' });
-    } else {
-      res.end();
-    }
-  });
+    if (!res.headersSent) sendText(res, 500, 'Internal server error');
+    else res.end();
+  }
 });
 
-async function handleRequest(req, res) {
-  const method = req.method;
-  let url;
+function handle(req, res) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    return sendText(res, 405, 'Method not allowed');
+  }
 
+  let url;
   try {
     url = new URL(req.url, 'http://localhost');
   } catch {
@@ -268,120 +180,67 @@ async function handleRequest(req, res) {
   }
 
   let pathname = url.pathname;
-  if (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.replace(/\/+$/, '');
+  if (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.replace(/\/+$/, '') || '/';
 
-  /* -------- APIs */
-  if (pathname === '/api/gallery' && method === 'GET') {
-    return sendJson(res, 200, listGallery());
+  /* --- trailing-slash redirects keep one canonical URL per page --- */
+  if (pathname !== '/' && url.pathname !== pathname && pathname !== '/en') {
+    res.writeHead(301, baseHeaders({ Location: pathname + url.search }));
+    return res.end();
   }
 
-  if (pathname === '/api/gallery' && method === 'POST') {
-    if (!isAuthorized(req)) return sendJson(res, 401, { error: 'लॉगिन आवश्यक है।' });
-    let body;
-    try {
-      body = await readJson(req);
-    } catch (error) {
-      return sendJson(res, error.status || 400, { error: 'अनुरोध पढ़ा नहीं जा सका।' });
+  /* --- robots & sitemap are generated files, served with a long enough cache --- */
+  if (pathname === '/robots.txt' || pathname === '/sitemap.xml') {
+    return serveFile(req, res, path.join(PUBLIC_DIR, pathname.slice(1)), { cache: 'public, max-age=600' });
+  }
+
+  /* --- English root without trailing slash --- */
+  if (pathname === '/en/') pathname = '/en';
+
+  /* --- clean routes --- */
+  const mapped = ROUTES[pathname];
+  if (mapped) {
+    const file = path.join(PUBLIC_DIR, mapped);
+    const notFound = pathname === '/404' || pathname === '/en/404';
+    if (serveFile(req, res, file, { status: notFound ? 404 : 200, cache: 'no-cache' })) return;
+    return sendText(res, 500, 'Build output missing. Run: npm run build');
+  }
+
+  /* --- generated .html requests redirect to the clean URL --- */
+  if (pathname.endsWith('.html')) {
+    const clean = pathname.replace(/\/index\.html$/, '').replace(/\.html$/, '');
+    if (ROUTES[clean || '/']) {
+      res.writeHead(301, baseHeaders({ Location: (clean || '/') + url.search }));
+      return res.end();
     }
-    const match = String(body.image || '').match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
-    if (!match) return sendJson(res, 400, { error: 'केवल JPEG तस्वीरें स्वीकार की जाती हैं।' });
-    const buffer = Buffer.from(match[1], 'base64');
-    if (buffer.length > 2.5e6 || buffer[0] !== 255 || buffer[1] !== 216 || buffer[2] !== 255) {
-      return sendJson(res, 400, { error: 'तस्वीर बहुत बड़ी या अमान्य है।' });
-    }
-    const id = Date.now() + '-' + crypto.randomBytes(5).toString('hex') + '.jpg';
-    fs.writeFileSync(path.join(UPLOAD_DIR, id), buffer);
-    return sendJson(res, 201, { id, url: '/uploads/' + id });
   }
 
-  if (pathname.startsWith('/api/gallery/') && method === 'DELETE') {
-    if (!isAuthorized(req)) return sendJson(res, 401, { error: 'लॉगिन आवश्यक है।' });
-    const id = pathname.split('/').pop();
-    if (!/^[a-f0-9-]+\.jpg$/.test(id)) return sendJson(res, 400, { error: 'अमान्य तस्वीर।' });
-    try {
-      fs.unlinkSync(path.join(UPLOAD_DIR, id));
-    } catch {
-      return sendJson(res, 404, { error: 'तस्वीर नहीं मिली।' });
-    }
-    return sendJson(res, 200, { ok: true });
-  }
-
-  if (pathname === '/api/login' && method === 'POST') {
-    if (!ADMIN_PASSWORD) {
-      return sendJson(res, 503, { error: 'सर्वर पर एडमिन पासवर्ड सेट नहीं है।' });
-    }
-    const ip = req.socket.remoteAddress || 'unknown';
-    if (!loginAllowed(ip)) {
-      return sendJson(res, 429, { error: 'बहुत अधिक प्रयास। कृपया कुछ देर बाद कोशिश करें।' });
-    }
-    let body;
-    try {
-      body = await readJson(req, 1e5);
-    } catch (error) {
-      return sendJson(res, error.status || 400, { error: 'अनुरोध पढ़ा नहीं जा सका।' });
-    }
-    const given = Buffer.from(String(body.password || ''));
-    const expected = Buffer.from(ADMIN_PASSWORD);
-    if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
-      noteLoginFailure(ip);
-      return sendJson(res, 401, { error: 'पासवर्ड सही नहीं है।' });
-    }
-    createSession(req, res);
-    return sendJson(res, 200, { ok: true });
-  }
-
-  if (pathname === '/api/logout' && method === 'POST') {
-    clearSession(req, res);
-    return sendJson(res, 200, { ok: true });
-  }
-
-  if (pathname === '/api/session' && method === 'GET') {
-    return sendJson(res, 200, {
-      authenticated: isAuthorized(req),
-      configured: Boolean(ADMIN_PASSWORD)
-    });
-  }
-
-  if (pathname.startsWith('/api/')) {
-    return sendJson(res, method === 'GET' ? 404 : 405, { error: 'Not found' });
-  }
-
-  if (method !== 'GET' && method !== 'HEAD') {
-    return sendText(res, 405, 'Method not allowed');
-  }
-
-  /* -------- रोबोट्स */
-  if (pathname === '/robots.txt') {
-    return sendText(
-      res,
-      200,
-      ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', ''].join('\n')
-    );
-  }
-
-  /* -------- पेज */
-  if (PAGES[pathname]) {
-    if (servePage(req, res, PAGES[pathname])) return;
-  }
-
-  /* -------- स्टैटिक फ़ाइलें */
+  /* --- static assets --- */
   const file = resolveStatic(pathname);
   if (file) {
-    const isUpload = pathname.startsWith('/uploads/');
-    const ok = serveFile(req, res, file, {
-      cache: isUpload ? 'public, max-age=604800' : 'public, max-age=3600'
-    });
-    if (ok) return;
+    let isDir = false;
+    try {
+      isDir = fs.statSync(file).isDirectory();
+    } catch {
+      /* not a file */
+    }
+    if (!isDir && serveFile(req, res, file, { cache: cacheControl(file, pathname) })) return;
   }
 
-  /* -------- 404 */
-  if (servePage(req, res, '404.html', 404)) return;
+  /* --- API surface: nothing to expose, be explicit about it --- */
+  if (pathname.startsWith('/api/')) {
+    return sendJson(res, 404, { error: 'Not found' });
+  }
+
+  /* --- 404 --- */
+  const lang = pathname.startsWith('/en') ? 'en' : 'hi';
+  const page = lang === 'en' ? 'en/404.html' : '404.html';
+  if (serveFile(req, res, path.join(PUBLIC_DIR, page), { status: 404, cache: 'no-cache' })) return;
   sendText(res, 404, 'Not found');
 }
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Website running on port ${PORT}`);
-  if (!ADMIN_PASSWORD) {
-    console.log('Note: ADMIN_PASSWORD is not set, so the gallery admin cannot be used.');
+server.listen(PORT, HOST, () => {
+  console.log(`मानव सेवा आश्रम (ट्रस्ट) — http://localhost:${PORT}`);
+  if (!fs.existsSync(path.join(PUBLIC_DIR, 'index.html'))) {
+    console.warn('! public/index.html not found — run `npm run build` first.');
   }
 });

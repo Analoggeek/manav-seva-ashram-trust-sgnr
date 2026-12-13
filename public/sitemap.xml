@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:x="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://manav-seva-ashram.example.org/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/en/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/about</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/en/about</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/activities</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/en/activities</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/get-involved</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/en/get-involved</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/contact</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/en/contact</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/donate</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/en/donate</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/faq</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://manav-seva-ashram.example.org/en/faq</loc><changefreq>monthly</changefreq></url>
+</urlset>

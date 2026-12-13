@@ -2,9 +2,11 @@
   "name": "manav-seva-ashram-trust",
   "version": "2.0.0",
   "private": true,
-  "description": "मानव सेवा आश्रम ट्रस्ट, श्रीगंगानगर की आधिकारिक वेबसाइट",
+  "description": "मानव सेवा आश्रम (ट्रस्ट), श्रीगंगानगर — आधिकारिक वेबसाइट और इंस्टॉल-योग्य PWA",
   "scripts": {
-    "start": "node server.js"
+    "build": "node src/build.js",
+    "start": "node server.js",
+    "dev": "node src/build.js && node server.js"
   },
   "engines": {
     "node": ">=18"
