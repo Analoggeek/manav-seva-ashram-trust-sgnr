@@ -1,5 +1,5 @@
 /* मानव सेवा आश्रम ट्रस्ट — ऑफ़लाइन सहायता */
-const CACHE = 'manav-seva-v8';
+const CACHE = 'manav-seva-v9';
 const CORE = [
   '/',
   '/about',
@@ -9,6 +9,7 @@ const CORE = [
   '/style.css',
   '/site.js',
   '/i18n.js',
+  '/install.js',
   '/emblem.png',
   '/favicon-32.png',
   '/manifest.webmanifest'

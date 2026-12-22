@@ -271,6 +271,10 @@ async function handleRequest(req, res) {
   if (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.replace(/\/+$/, '');
 
   /* -------- APIs */
+  if (pathname === '/api/install-count') {
+    return require('./api/install-count')(req, res);
+  }
+
   if (pathname === '/api/gallery' && method === 'GET') {
     return sendJson(res, 200, listGallery());
   }
