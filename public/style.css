@@ -2196,3 +2196,94 @@ body.is-locked {
 @media (prefers-reduced-motion: reduce) {
   .mobile-nav-icon { transition: none; }
 }
+
+/* Compact mobile layouts: balanced two-column people cards and a clear footer. */
+@media (max-width: 560px) {
+  .hero { padding: 32px 0 36px; }
+  .hero-grid { gap: 26px; }
+  .hero h1 { font-size: clamp(1.8rem, 8.5vw, 2.15rem); margin-bottom: 14px; }
+  .hero-lead { font-size: .98rem; line-height: 1.8; }
+  .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 22px; }
+  .hero-actions .btn { padding: 11px 8px; font-size: .84rem; text-align: center; }
+  .event-card { max-width: none; padding: 20px; }
+  .section, .section--tight { padding: 44px 0; }
+  .content { padding: 42px 0 50px; }
+  .section-head { margin-bottom: 24px; }
+  .section-head p { margin-top: 8px; }
+  .split, .band-grid, .about-layout, .two-col, .contact-grid { gap: 27px; }
+  .eyebrow { margin-bottom: 13px; }
+
+  .facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 14px 0; }
+  .fact, .fact:first-child, .fact:nth-child(3), .fact:last-child {
+    min-width: 0;
+    padding: 10px 10px 10px 0;
+    border: 0;
+  }
+  .fact:nth-child(even) { border-left: 1px solid var(--line-strong); padding-left: 12px; }
+  .fact:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .fact strong { font-size: .88rem; overflow-wrap: anywhere; }
+  .fact span { margin-bottom: 2px; }
+
+  .people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .person {
+    min-width: 0;
+    padding: 16px 7px 14px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 7px 20px -17px rgba(45, 33, 20, .45);
+  }
+  .person .portrait { width: min(100%, 100px); height: auto; aspect-ratio: 1; margin-bottom: 10px; }
+  .person .role { font-size: .68rem; margin-bottom: 3px; }
+  .person h3 { font-size: .95rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .person .nickname { display: block; font-size: .78rem; }
+  .person-separator { display: none; }
+  .person a { display: block; font-size: .79rem; line-height: 1.65; overflow-wrap: anywhere; }
+
+  .mini-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; border: 0; }
+  .mini-person {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    gap: 7px;
+    padding: 14px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--white);
+  }
+  .mini-person:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; text-align: left; padding-inline: 16px; }
+  .mini-person img { width: 58px; height: 58px; }
+  .mini-person b { font-size: .9rem; }
+  .mini-person span { font-size: .75rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .band .doctors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .band .doctors div { min-width: 0; align-items: flex-start; flex-direction: column; gap: 7px; }
+  .band .doctors small { line-height: 1.45; }
+  .poster { padding: 16px; gap: 18px; }
+  .donor { padding: 22px; gap: 18px; }
+  .cta-inner { gap: 18px; }
+  .cta-band { padding: 38px 0; }
+  .cta-band .phones a { min-width: 0; padding: 10px 8px; font-size: .83rem; }
+
+  .site-footer { padding-top: 30px; }
+  .footer-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 20px 14px; padding-bottom: 22px; }
+  .footer-grid > div { min-width: 0; }
+  .footer-grid > div:first-child { grid-column: 1 / -1; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,.13); }
+  .footer-grid > div:last-child { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.13); }
+  .footer-brand { margin-bottom: 10px; }
+  .site-footer h3 { margin-bottom: 8px; }
+  .site-footer li { margin-bottom: 6px; }
+  .site-footer a, .site-footer p { font-size: .82rem; overflow-wrap: anywhere; }
+  .site-footer .reg { margin-top: 8px; overflow-wrap: anywhere; }
+  .footer-bottom { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 13px 0 16px; }
+  .footer-bottom p { font-size: .72rem; }
+  .footer-bottom p:first-child { width: 100%; }
+  .footer-bottom--plain p:first-child { width: auto; }
+}
+@media (max-width: 350px) {
+  .hero-actions { grid-template-columns: 1fr; }
+  .person { padding-inline: 5px; }
+  .person h3 { font-size: .87rem; }
+  .person a { font-size: .72rem; }
+  .footer-grid { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 18px 8px; }
+}
