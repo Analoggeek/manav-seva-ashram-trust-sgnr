@@ -35,6 +35,21 @@
     });
   }
 
+  /* Animate sections only when they enter view. No content depends on animation. */
+  if ("IntersectionObserver" in window && window.matchMedia && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var motionObserver = new IntersectionObserver(function (entries, observer) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("motion-in");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll("main section:not(.hero):not(.page-head), .event-card").forEach(function (element) {
+      motionObserver.observe(element);
+    });
+  }
+
   /* --------------------------------------------------------------- gallery */
   var grid = document.querySelector("#gallery");
   var box = document.querySelector("#lightbox");
