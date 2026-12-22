@@ -21,7 +21,7 @@
     return p;
   };
 
-  var loginView = function (configured) {
+  var loginView = function (configured, storageUnavailable) {
     app.innerHTML =
       '<div class="admin-card admin-card--login">' +
       "<h2>एडमिन लॉगिन</h2>" +
@@ -38,7 +38,7 @@
 
     if (!configured) {
       form.querySelector("button").disabled = true;
-      form.appendChild(message("सर्वर पर एडमिन पासवर्ड सेट नहीं है। कृपया होस्टिंग में ADMIN_PASSWORD सेट करें।", true));
+      form.appendChild(message(storageUnavailable ? "Vercel पर गैलरी के लिए स्थायी स्टोरेज अभी सेट नहीं है। इसलिए एडमिन पैनल उपलब्ध नहीं है।" : "सर्वर पर एडमिन पासवर्ड सेट नहीं है। कृपया होस्टिंग में ADMIN_PASSWORD सेट करें।", true));
       return;
     }
 
@@ -228,7 +228,7 @@
     })
     .then(function (data) {
       if (data.authenticated) panelView();
-      else loginView(Boolean(data.configured));
+      else loginView(Boolean(data.configured), Boolean(data.storageUnavailable));
     })
     .catch(function () {
       app.innerHTML =
