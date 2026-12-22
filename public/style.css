@@ -2045,3 +2045,75 @@ body.is-locked {
 .msg--wide {
   grid-column: 1 / -1;
 }
+
+/* Language control and app-style mobile navigation */
+.language-switch {
+  flex: none;
+  border: 1px solid #d3b8a5;
+  border-radius: 999px;
+  background: #fffaf3;
+  color: #70132f;
+  font: inherit;
+  font-weight: 700;
+  font-size: .82rem;
+  line-height: 1;
+  padding: .65rem .85rem;
+  cursor: pointer;
+}
+.language-switch:focus-visible { outline: 3px solid #b17532; outline-offset: 3px; }
+@media (max-width: 900px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .topbar { display: none; }
+  .header-inner { min-height: 70px; }
+  .header-inner .brand { flex: 1; min-width: 0; }
+  .brand-text { min-width: 0; }
+  .nav-toggle { display: none; }
+  .site-nav, .site-nav.is-open {
+    display: flex;
+    position: fixed;
+    z-index: 100;
+    inset: auto 0 0;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 0;
+    background: #fffdf9;
+    border: 0;
+    border-top: 1px solid #eadfd3;
+    box-shadow: 0 -4px 20px rgba(57, 34, 32, .08);
+    padding: 4px 3px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+  .site-nav > a, .site-nav > a.is-active {
+    flex: 1;
+    min-width: 0;
+    min-height: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 1px;
+    border: 0;
+    color: #766b65;
+    font-size: clamp(.61rem, 2.6vw, .76rem);
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .site-nav > a.is-active { color: #7c1436; font-weight: 700; }
+  .site-nav > a::before { display: block; font-family: Arial, sans-serif; font-size: 1.35rem; line-height: 1.2; font-weight: 400; }
+  .site-nav > a[href="/"]::before { content: '⌂'; }
+  .site-nav > a[href="/about"]::before { content: 'ⓘ'; }
+  .site-nav > a[href="/gallery"]::before { content: '▧'; }
+  .site-nav > a[href="/donate"]::before { content: '♡'; }
+  .site-nav > a[href="/contact"]::before { content: '☎'; }
+  .site-nav > a.nav-cta { display: none; }
+  .lightbox { z-index: 200; }
+}
+@media (max-width: 380px) {
+  .wrap { width: calc(100% - 28px); }
+  .brand-text strong { font-size: .83rem; }
+  .brand-text small { font-size: .57rem; letter-spacing: 0; }
+  .language-switch { padding: .58rem .65rem; font-size: .75rem; }
+}
