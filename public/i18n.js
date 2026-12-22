@@ -272,6 +272,10 @@
     'तस्वीर अपलोड नहीं हो सकी।': 'Could not upload the photo.',
     'तस्वीर हटाई नहीं जा सकी।': 'Could not delete the photo.'
   });
+  translations['ऐप इंस्टॉल करें'] = 'Install app';
+  translations['इंस्टॉल गिनती उपलब्ध नहीं'] = 'Install count unavailable';
+  translations['सोनी बाबा जी से WhatsApp पर संपर्क करें'] = 'Contact Soni Baba Ji on WhatsApp';
+  translations['ब्राउज़र के मेन्यू में “Add to Home Screen” या “Install app” चुनें। iPhone पर Share से “Add to Home Screen” चुनें।'] = 'In your browser menu, choose “Add to Home Screen” or “Install app”. On iPhone, tap Share, then “Add to Home Screen”.';
   translations['तरीके।'] = 'to help.';
   translations['मुख्य नेविगेशन'] = 'Main navigation';
   translations['मानव सेवा आश्रम ट्रस्ट का चिन्ह'] = 'Manav Seva Ashram Trust emblem';

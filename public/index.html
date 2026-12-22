@@ -343,14 +343,22 @@
 </footer>
 
 <nav class="mobile-bottom-nav" aria-label="मुख्य नेविगेशन">
-  <a href="/" class="is-active" aria-current="page"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5M9.5 20v-6h5v6"/></svg></span><span>होम</span></a>
-  <a href="/about"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></span><span>ट्रस्ट परिचय</span></a>
-  <a href="/gallery"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 2.5-2.5L20 19"/></svg></span><span>गैलरी</span></a>
-  <a href="/donate"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.8a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.1a5 5 0 0 0 0-7.1Z"/></svg></span><span>सहयोग</span></a>
-  <a href="/contact"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5 9.5 7 7.8 9.3c1.3 2.8 3.4 4.9 6.2 6.2l2.3-1.7 3.5 2.9-.5 2.5c-.2 1-1.2 1.6-2.2 1.4C9.8 19 5 14.2 3.4 6.9c-.2-1 .4-2 1.4-2.2l1.8-1.2Z"/></svg></span><span>संपर्क</span></a>
+  <a href="/" class="is-active" aria-current="page"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7M5 9v11h14V9M9 20v-6h6v6"/><path d="M11 7h2m-1-1v2"/></svg></span><span>होम</span></a>
+  <a href="/about"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-2a5.5 5.5 0 0 1 11 0v2M16 5.5a3 3 0 0 1 0 5.8M16.5 13a5 5 0 0 1 4 5v2"/></svg></span><span>ट्रस्ट परिचय</span></a>
+  <a href="/gallery"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="16" height="14" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 4.5-4.5L12 16l2-2 4 4M7 3h12a2 2 0 0 1 2 2v11"/></svg></span><span>गैलरी</span></a>
+  <a href="/donate"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11 9.2 8.4a2.6 2.6 0 0 1 3.7-3.7L14 5.8l1.1-1.1a2.6 2.6 0 1 1 3.7 3.7L16 11"/><path d="M3 15h4l3 2h3a1.5 1.5 0 0 0 0-3h-3L8 12H3m0 3v5h6l4 1 7-4a1.5 1.5 0 0 0-1.5-2.6l-4.5 2"/></svg></span><span>सहयोग</span></a>
+  <a href="/contact"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8h8M8 12h5"/></svg></span><span>संपर्क</span></a>
 </nav>
+
+<div class="floating-install" id="floating-install">
+  <button type="button" id="install-app" aria-controls="install-help" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 17v3h14v-3"/></svg><span>ऐप इंस्टॉल करें</span></button>
+  <span class="install-count" id="install-count" aria-live="polite">इंस्टॉल गिनती उपलब्ध नहीं</span>
+  <div id="install-help" class="install-help" hidden><p>ब्राउज़र के मेन्यू में “Add to Home Screen” या “Install app” चुनें। iPhone पर Share से “Add to Home Screen” चुनें।</p></div>
+</div>
+<a class="floating-whatsapp" href="https://wa.me/916283182927" target="_blank" rel="noopener noreferrer" aria-label="सोनी बाबा जी से WhatsApp पर संपर्क करें"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2a9.94 9.94 0 0 0-8.6 14.92L2 22l5.22-1.37A9.98 9.98 0 1 0 12.04 2Zm0 18.13a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.1.81.83-3.02-.2-.31a8.1 8.1 0 1 1 6.9 3.83Zm4.44-6.07c-.24-.12-1.44-.71-1.66-.79-.22-.08-.38-.12-.54.12s-.62.79-.76.95c-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.44-1.34-1.68-.14-.24-.01-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.46-.4-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.31.98 2.47c.12.16 1.7 2.59 4.13 3.63 1.54.66 2.14.71 2.9.6.46-.07 1.44-.59 1.64-1.15.2-.57.2-1.05.14-1.15-.06-.1-.22-.16-.46-.28Z"/></svg><span class="sr-only">WhatsApp</span></a>
 
 <script src="/site.js" defer></script>
 <script src="/i18n.js" defer></script>
+<script src="/install.js" defer></script>
 </body>
 </html>
