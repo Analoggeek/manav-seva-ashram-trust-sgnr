@@ -45,3 +45,9 @@ ADMIN_PASSWORD='choose-a-strong-password' npm start
 ## सामग्री बदलना
 
 सारे पेज `public/` में अलग-अलग HTML फ़ाइलों के रूप में हैं। नया पेज जोड़ने पर `server.js` के `PAGES` मैप में उसका रास्ता जोड़ें। नेविगेशन हर पेज में अलग है, इसलिए उसे सभी फ़ाइलों में एक साथ बदलें।
+
+## Vercel पर वेबसाइट प्रकाशित करना
+
+यह repository Vercel पर बिना build command के static pages के रूप में deploy होती है। `vercel.json` में `public` output directory और clean URLs (`/about`, `/gallery`, आदि) सेट हैं। Vercel Project Settings में **Root Directory** repository root रखें, Framework Preset **Other** रखें और Build Command तथा Output Directory के dashboard overrides हटाएँ (या Output Directory `public` रखें)। उसके बाद branch push करके Vercel में नया deployment बनाएँ; production के लिए बदलाव production branch में merge करें। Vercel project/domain की settings तक इस repository को अपने आप access नहीं मिलता।
+
+**गैलरी की सीमा:** Vercel की filesystem स्थायी नहीं है और serverless instances में in-memory sessions साझा नहीं होते। इसलिए Vercel deployment में gallery API और admin जानबूझकर बंद हैं, ताकि तस्वीरें खोने या असुरक्षित login का जोखिम न हो। गैलरी पेज स्थिति बताता है; केवल `ADMIN_PASSWORD` सेट करने से यह काम नहीं करेगा। स्थायी object storage और serverless-compatible authentication/rate limiting जोड़ना अलग काम है। सामान्य Node server (`npm start`) पर मौजूदा local gallery पहले की तरह काम करती है; उसके uploads का स्थायी disk और backup ज़रूरी है।

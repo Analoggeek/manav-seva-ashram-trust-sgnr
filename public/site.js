@@ -120,18 +120,22 @@
 
     fetch("/api/gallery", { headers: { Accept: "application/json" } })
       .then(function (response) {
-        if (!response.ok) throw new Error("gallery request failed");
+        if (!response.ok) {
+          return response.json().catch(function () { return {}; }).then(function (data) {
+            throw new Error(data.storageUnavailable ? "storageUnavailable" : "gallery request failed");
+          });
+        }
         return response.json();
       })
       .then(function (data) {
         images = Array.isArray(data) ? data : [];
         render();
       })
-      .catch(function () {
+      .catch(function (error) {
         grid.innerHTML =
           '<div class="empty-state">' +
-          "<h3>तस्वीरें लोड नहीं हो सकीं</h3>" +
-          "<p>कनेक्शन की जाँच करके पेज को फिर से खोलें।</p>" +
+          "<h3>तस्वीरें अभी उपलब्ध नहीं हैं</h3>" +
+          (error.message === "storageUnavailable" ? "<p>गैलरी के लिए स्थायी स्टोरेज की व्यवस्था की जा रही है।</p>" : "<p>कनेक्शन की जाँच करके पेज को फिर से खोलें।</p>") +
           '<a class="btn" href="/gallery">फिर कोशिश करें</a>' +
           "</div>";
       });
