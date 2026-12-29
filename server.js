@@ -5,7 +5,7 @@
  * Node.js 18+, कोई बाहरी निर्भरता नहीं।
  *
  * चलाने के लिए:
- *   ADMIN_PASSWORD='strong-password' npm start
+ *   ADMIN_ID='Admin' ADMIN_PASSWORD='strong-password' npm start
  */
 
 const http = require('http');
@@ -21,6 +21,7 @@ const UPLOAD_DIR = path.join(ROOT, 'data', 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const PORT = Number(process.env.PORT) || 3000;
+const ADMIN_ID = process.env.ADMIN_ID || 'Admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_HOURS = 8;
 
@@ -154,12 +155,16 @@ function noteLoginFailure(ip) {
   loginAttempts.set(ip, record);
 }
 
+function credentialsMatch(given, expected) {
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+}
+
 /* ------------------------------------------------------------------ uploads */
 
 function listGallery() {
   return fs
     .readdirSync(UPLOAD_DIR)
-    .filter((name) => /^[a-f0-9-]+\.jpg$/.test(name))
+    .filter((name) => /^[a-f0-9-]+\.(jpg|webp)$/.test(name))
     .sort()
     .reverse()
     .map((name) => ({ id: name, url: '/uploads/' + name }));
@@ -287,13 +292,17 @@ async function handleRequest(req, res) {
     } catch (error) {
       return sendJson(res, error.status || 400, { error: 'अनुरोध पढ़ा नहीं जा सका।' });
     }
-    const match = String(body.image || '').match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
-    if (!match) return sendJson(res, 400, { error: 'केवल JPEG तस्वीरें स्वीकार की जाती हैं।' });
-    const buffer = Buffer.from(match[1], 'base64');
-    if (buffer.length > 2.5e6 || buffer[0] !== 255 || buffer[1] !== 216 || buffer[2] !== 255) {
+    const match = String(body.image || '').match(/^data:image\/(jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) return sendJson(res, 400, { error: 'केवल JPEG या WebP तस्वीरें स्वीकार की जाती हैं।' });
+    const buffer = Buffer.from(match[2], 'base64');
+    const isJpeg = match[1] === 'jpeg' && buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255;
+    const isWebp = match[1] === 'webp' && buffer.length >= 12 &&
+      buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
+    if (buffer.length > 2.5e6 || (!isJpeg && !isWebp)) {
       return sendJson(res, 400, { error: 'तस्वीर बहुत बड़ी या अमान्य है।' });
     }
-    const id = Date.now() + '-' + crypto.randomBytes(5).toString('hex') + '.jpg';
+    const extension = match[1] === 'webp' ? 'webp' : 'jpg';
+    const id = Date.now() + '-' + crypto.randomBytes(5).toString('hex') + '.' + extension;
     fs.writeFileSync(path.join(UPLOAD_DIR, id), buffer);
     return sendJson(res, 201, { id, url: '/uploads/' + id });
   }
@@ -301,7 +310,7 @@ async function handleRequest(req, res) {
   if (pathname.startsWith('/api/gallery/') && method === 'DELETE') {
     if (!isAuthorized(req)) return sendJson(res, 401, { error: 'लॉगिन आवश्यक है।' });
     const id = pathname.split('/').pop();
-    if (!/^[a-f0-9-]+\.jpg$/.test(id)) return sendJson(res, 400, { error: 'अमान्य तस्वीर।' });
+    if (!/^[a-f0-9-]+\.(jpg|webp)$/.test(id)) return sendJson(res, 400, { error: 'अमान्य तस्वीर।' });
     try {
       fs.unlinkSync(path.join(UPLOAD_DIR, id));
     } catch {
@@ -324,11 +333,13 @@ async function handleRequest(req, res) {
     } catch (error) {
       return sendJson(res, error.status || 400, { error: 'अनुरोध पढ़ा नहीं जा सका।' });
     }
-    const given = Buffer.from(String(body.password || ''));
-    const expected = Buffer.from(ADMIN_PASSWORD);
-    if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
+    const givenId = Buffer.from(String(body.id || ''));
+    const expectedId = Buffer.from(ADMIN_ID);
+    const givenPassword = Buffer.from(String(body.password || ''));
+    const expectedPassword = Buffer.from(ADMIN_PASSWORD);
+    if (!credentialsMatch(givenId, expectedId) || !credentialsMatch(givenPassword, expectedPassword)) {
       noteLoginFailure(ip);
-      return sendJson(res, 401, { error: 'पासवर्ड सही नहीं है।' });
+      return sendJson(res, 401, { error: 'एडमिन ID या पासवर्ड सही नहीं है।' });
     }
     createSession(req, res);
     return sendJson(res, 200, { ok: true });
@@ -386,6 +397,6 @@ async function handleRequest(req, res) {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Website running on port ${PORT}`);
   if (!ADMIN_PASSWORD) {
-    console.log('Note: ADMIN_PASSWORD is not set, so the gallery admin cannot be used.');
+    console.log('Note: ADMIN_PASSWORD is not set, so the gallery admin cannot be used (ADMIN_ID defaults to Admin).');
   }
 });

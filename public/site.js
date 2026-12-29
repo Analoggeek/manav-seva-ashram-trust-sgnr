@@ -35,6 +35,108 @@
     });
   }
 
+  /* ------------------------------------------------------- section history */
+  var standalone = Boolean(
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true
+  );
+  var standaloneRootGuard = false;
+  var nextFrame = window.requestAnimationFrame
+    ? function (callback) { return window.requestAnimationFrame(callback); }
+    : function (callback) { return window.setTimeout(callback, 16); };
+  var historyScrollFrame = null;
+
+  var currentHistoryState = function (extra) {
+    var state = {};
+    var previous = window.history.state;
+    if (previous && typeof previous === "object") {
+      Object.keys(previous).forEach(function (key) { state[key] = previous[key]; });
+    }
+    state.manav = true;
+    state.path = location.pathname;
+    state.hash = location.hash;
+    state.scrollY = Math.round(window.scrollY || window.pageYOffset || 0);
+    if (extra) Object.keys(extra).forEach(function (key) { state[key] = extra[key]; });
+    return state;
+  };
+
+  var saveHistory = function () {
+    if (!window.history || !window.history.replaceState) return;
+    window.history.replaceState(currentHistoryState(), "", location.href);
+  };
+
+  var targetFromHash = function (hash) {
+    if (!hash || hash.charAt(0) !== "#") return null;
+    try {
+      return document.getElementById(decodeURIComponent(hash.slice(1)));
+    } catch (error) {
+      return null;
+    }
+  };
+
+  var restoreHistoryState = function (state) {
+    if (!state || !state.manav) return;
+    nextFrame(function () {
+      var target = targetFromHash(state.hash);
+      if (target) target.scrollIntoView();
+      else window.scrollTo(0, state.scrollY || 0);
+    });
+  };
+
+  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "auto";
+  if (window.history && window.history.replaceState) {
+    if (standalone && window.history.state && window.history.state.rootGuard) {
+      standaloneRootGuard = true;
+      saveHistory();
+    } else if (standalone && window.history.length <= 1 && (!window.history.state || !window.history.state.manav)) {
+      /* Only a directly opened PWA needs a second entry; normal page history stays intact. */
+      standaloneRootGuard = true;
+      window.history.replaceState(currentHistoryState({ root: true, rootGuard: true }), "", location.href);
+      window.history.pushState(currentHistoryState({ root: false, rootGuard: true }), "", location.href);
+    } else {
+      saveHistory();
+    }
+  }
+
+  window.addEventListener("scroll", function () {
+    if (historyScrollFrame !== null) return;
+    historyScrollFrame = nextFrame(function () {
+      historyScrollFrame = null;
+      saveHistory();
+    });
+  }, false);
+  window.addEventListener("pagehide", saveHistory, false);
+
+  window.addEventListener("popstate", function (event) {
+    var state = event.state;
+    if (state && state.manav) {
+      restoreHistoryState(state);
+      if (standaloneRootGuard && state.root) {
+        window.history.pushState(currentHistoryState({ root: false, rootGuard: true }), "", location.href);
+      }
+      return;
+    }
+    if (standaloneRootGuard) window.history.pushState(currentHistoryState({ root: false, rootGuard: true }), "", location.href);
+  }, false);
+
+  document.addEventListener("click", function (event) {
+    var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+    if (!link || event.defaultPrevented || link.target === "_blank" || link.hasAttribute("download")) return;
+    if (typeof event.button === "number" && event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    var url;
+    try { url = new URL(link.href, location.href); } catch (error) { return; }
+    if (url.origin !== location.origin) return;
+    saveHistory();
+    if (url.pathname !== location.pathname || !url.hash) return;
+
+    event.preventDefault();
+    window.history.pushState(currentHistoryState({ hash: url.hash, scrollY: 0, root: false }), "", url.href);
+    var target = targetFromHash(url.hash);
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, false);
+
   /* Animate sections only when they enter view. No content depends on animation. */
   if ("IntersectionObserver" in window && window.matchMedia && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var motionObserver = new IntersectionObserver(function (entries, observer) {

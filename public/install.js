@@ -13,7 +13,8 @@
   function english() { return document.documentElement.lang === 'en'; }
   function renderCount() {
     counter.textContent = count === null ? (english() ? 'Install count unavailable' : 'इंस्टॉल गिनती उपलब्ध नहीं') :
-      (english() ? 'Approx. ' + count.toLocaleString('en-IN') + ' installs' : 'लगभग ' + count.toLocaleString('hi-IN') + ' इंस्टॉल');
+      (english() ? 'Install count: ' + count.toLocaleString('en-IN') : 'इंस्टॉल गिनती: ' + count.toLocaleString('hi-IN'));
+    counter.title = english() ? 'Reported installations' : 'रिपोर्ट किए गए इंस्टॉल';
   }
   function updateInstalled() {
     if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true) {
