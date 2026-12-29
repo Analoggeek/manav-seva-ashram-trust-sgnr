@@ -44,6 +44,7 @@
     ? function (callback) { return window.requestAnimationFrame(callback); }
     : function (callback) { return window.setTimeout(callback, 16); };
   var historyScrollFrame = null;
+  var lightboxPopHandler = null;
 
   var currentHistoryState = function (extra) {
     var state = {};
@@ -59,9 +60,9 @@
     return state;
   };
 
-  var saveHistory = function () {
+  var saveHistory = function (extra) {
     if (!window.history || !window.history.replaceState) return;
-    window.history.replaceState(currentHistoryState(), "", location.href);
+    window.history.replaceState(currentHistoryState(extra), "", location.href);
   };
 
   var targetFromHash = function (hash) {
@@ -104,9 +105,10 @@
       saveHistory();
     });
   }, false);
-  window.addEventListener("pagehide", saveHistory, false);
+  window.addEventListener("pagehide", function () { saveHistory(); }, false);
 
   window.addEventListener("popstate", function (event) {
+    if (lightboxPopHandler && lightboxPopHandler(event)) return;
     var state = event.state;
     if (state && state.manav) {
       restoreHistoryState(state);
@@ -176,21 +178,70 @@
       picture.src = item.url;
       picture.alt = "गैलरी की तस्वीर " + (index + 1);
       counter.textContent = index + 1 + " / " + images.length;
+      if (lightboxHistoryActive && window.history && window.history.replaceState) {
+        try {
+          window.history.replaceState(currentHistoryState({ lightboxIndex: index }), "", location.href);
+        } catch (_) { /* History is an enhancement; the lightbox still works without it. */ }
+      }
     };
 
-    var open = function (i, trigger) {
-      lastFocus = trigger || null;
+    var lightboxHistoryActive = false;
+
+    var hide = function () {
+      box.hidden = true;
+      document.body.classList.remove("is-locked");
+      picture.removeAttribute("src");
+      if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+    };
+
+    var open = function (i, trigger, fromHistory) {
+      lastFocus = trigger || lastFocus || null;
+      if (!fromHistory) lightboxHistoryActive = false;
       show(i);
       box.hidden = false;
       document.body.classList.add("is-locked");
       box.querySelector(".close").focus();
+
+      if (!fromHistory && window.history && window.history.pushState) {
+        /* Keep a same-page entry so Back closes the lightbox before navigating away. */
+        saveHistory({ lightbox: false, lightboxIndex: null });
+        try {
+          window.history.pushState(currentHistoryState({ lightbox: true, lightboxIndex: index }), "", location.href);
+          lightboxHistoryActive = true;
+        } catch (error) {
+          lightboxHistoryActive = false;
+        }
+      } else if (fromHistory) {
+        lightboxHistoryActive = true;
+      }
     };
 
     var close = function () {
-      box.hidden = true;
-      document.body.classList.remove("is-locked");
-      picture.removeAttribute("src");
-      if (lastFocus) lastFocus.focus();
+      var goBack = lightboxHistoryActive;
+      lightboxHistoryActive = false;
+      hide();
+      if (goBack && window.history && window.history.back) window.history.back();
+    };
+
+    lightboxPopHandler = function (event) {
+      var state = event.state;
+      if (state && state.manav && state.lightbox && images.length) {
+        var requested = Number(state.lightboxIndex);
+        if (!Number.isInteger(requested) || requested < 0 || requested >= images.length) requested = 0;
+        if (box.hidden) {
+          var trigger = grid.querySelector('.shot[data-index="' + requested + '"]');
+          open(requested, trigger, true);
+        } else {
+          lightboxHistoryActive = true;
+          show(requested);
+        }
+        return true;
+      }
+      if (!box.hidden) {
+        lightboxHistoryActive = false;
+        hide();
+      }
+      return false;
     };
 
     box.querySelector(".close").addEventListener("click", close);
@@ -202,9 +253,31 @@
 
     document.addEventListener("keydown", function (event) {
       if (box.hidden) return;
-      if (event.key === "Escape") close();
-      if (event.key === "ArrowLeft") show(index - 1);
-      if (event.key === "ArrowRight") show(index + 1);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        show(index - 1);
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        show(index + 1);
+      }
+      if (event.key === "Tab") {
+        var focusable = Array.prototype.slice.call(box.querySelectorAll("button:not([disabled])"));
+        if (!focusable.length) return;
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     });
 
     var render = function () {

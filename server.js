@@ -61,7 +61,7 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "img-src 'self' data: https://raw.githubusercontent.com",
+    "img-src 'self' data: blob: https://raw.githubusercontent.com",
     "style-src 'self' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "script-src 'self'",
