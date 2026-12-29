@@ -12,9 +12,9 @@
   var countedKey = 'manav-install-counted';
   function english() { return document.documentElement.lang === 'en'; }
   function renderCount() {
-    counter.textContent = count === null ? (english() ? 'Install count unavailable' : 'इंस्टॉल गिनती उपलब्ध नहीं') :
-      (english() ? 'Install count: ' + count.toLocaleString('en-IN') : 'इंस्टॉल गिनती: ' + count.toLocaleString('hi-IN'));
-    counter.title = english() ? 'Reported installations' : 'रिपोर्ट किए गए इंस्टॉल';
+    counter.textContent = count === null ? (english() ? 'Approximate installs unavailable' : 'अनुमानित इंस्टॉल उपलब्ध नहीं') :
+      (english() ? 'Approximate installs: ' + count.toLocaleString('en-IN') : 'अनुमानित इंस्टॉल: ' + count.toLocaleString('hi-IN'));
+    counter.title = english() ? 'Approximate reported installations' : 'अनुमानित, रिपोर्ट किए गए इंस्टॉल';
   }
   function updateInstalled() {
     if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true) {
