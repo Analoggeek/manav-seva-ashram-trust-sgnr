@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
+const galleryStore = require('./api/github-gallery');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -60,7 +61,7 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "img-src 'self' data:",
+    "img-src 'self' data: https://raw.githubusercontent.com",
     "style-src 'self' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "script-src 'self'",
@@ -89,6 +90,17 @@ function sendText(res, status, text, type = 'text/plain; charset=utf-8') {
     'Content-Length': Buffer.byteLength(text)
   });
   res.end(text);
+}
+
+function sendGalleryStoreError(res, error) {
+  if (error && error.safe && Number.isInteger(error.status)) {
+    return sendJson(res, error.status, { error: error.message });
+  }
+  if (error && error.status === 404) return sendJson(res, 404, { error: 'तस्वीर नहीं मिली।' });
+  return sendJson(res, 503, {
+    error: 'गैलरी अभी उपलब्ध नहीं है। स्थायी स्टोरेज की व्यवस्था की जा रही है।',
+    storageUnavailable: true
+  });
 }
 
 function isHttps(req) {
@@ -281,6 +293,13 @@ async function handleRequest(req, res) {
   }
 
   if (pathname === '/api/gallery' && method === 'GET') {
+    if (galleryStore.isConfigured()) {
+      try {
+        return sendJson(res, 200, await galleryStore.listImages());
+      } catch (error) {
+        return sendGalleryStoreError(res, error);
+      }
+    }
     return sendJson(res, 200, listGallery());
   }
 
@@ -291,6 +310,13 @@ async function handleRequest(req, res) {
       body = await readJson(req);
     } catch (error) {
       return sendJson(res, error.status || 400, { error: 'अनुरोध पढ़ा नहीं जा सका।' });
+    }
+    if (galleryStore.isConfigured()) {
+      try {
+        return sendJson(res, 201, await galleryStore.uploadImage(body.image));
+      } catch (error) {
+        return sendGalleryStoreError(res, error);
+      }
     }
     const match = String(body.image || '').match(/^data:image\/(jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
     if (!match) return sendJson(res, 400, { error: 'केवल JPEG या WebP तस्वीरें स्वीकार की जाती हैं।' });
@@ -311,6 +337,15 @@ async function handleRequest(req, res) {
     if (!isAuthorized(req)) return sendJson(res, 401, { error: 'लॉगिन आवश्यक है।' });
     const id = pathname.split('/').pop();
     if (!/^[a-f0-9-]+\.(jpg|webp)$/.test(id)) return sendJson(res, 400, { error: 'अमान्य तस्वीर।' });
+    if (galleryStore.isConfigured()) {
+      try {
+        const removed = await galleryStore.deleteImage(id);
+        if (!removed) return sendJson(res, 404, { error: 'तस्वीर नहीं मिली।' });
+        return sendJson(res, 200, { ok: true });
+      } catch (error) {
+        return sendGalleryStoreError(res, error);
+      }
+    }
     try {
       fs.unlinkSync(path.join(UPLOAD_DIR, id));
     } catch {
