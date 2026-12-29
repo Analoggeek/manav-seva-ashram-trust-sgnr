@@ -12,7 +12,7 @@
 ## चलाना
 
 ```sh
-ADMIN_PASSWORD='choose-a-strong-password' npm start
+ADMIN_ID='Admin' ADMIN_PASSWORD='choose-a-strong-password' npm start
 ```
 
 फिर <http://localhost:3000> खोलें। गैलरी प्रबंधन `/admin` पर है।
@@ -26,18 +26,20 @@ ADMIN_PASSWORD='choose-a-strong-password' npm start
 | `/gallery` | गैलरी (एडमिन द्वारा जोड़ी गई तस्वीरें) |
 | `/donate` | QR कोड, UPI ID, कॉपी बटन और सत्यापन की सूचना |
 | `/contact` | पता, फोन नंबर, मुलाकात की जानकारी |
-| `/admin` | गैलरी प्रबंधन (पासवर्ड से सुरक्षित) |
+| `/admin` | गैलरी प्रबंधन (एडमिन ID और पासवर्ड से सुरक्षित) |
 
 ## सामग्री और तस्वीरें
 
 - पदाधिकारियों, मुख्य अतिथियों और चिकित्सकों की तस्वीरें ट्रस्ट के मूल सूचना पत्रक (`public/trust-banner.jpg`) से काटकर साफ़ की गई हैं और `public/people/` में रखी गई हैं।
 - चिन्ह (emblem) `public/emblem.png` (पारदर्शी PNG) में है; ऐप आइकन इसी चिन्ह से बने हैं।
 - फोन नंबर और पदनाम सूचना पत्रक से लिए गए हैं। प्रकाशन से पहले ट्रस्ट से पुष्टि कर लें।
-- सहयोग पेज पर QR कोड (`public/donation-qr.png`), UPI ID `manavseva888@sbi` और कॉपी बटन हैं; भुगतान से पहले प्राप्तकर्ता का सत्यापन आवश्यक है। बैंक विवरण जान-बूझकर नहीं जोड़े गए हैं।
+- सहयोग पेज पर QR कोड (`public/donation-qr.png`), UPI ID `manavseva888@sbi`, कॉपी बटन और पैसे के उपयोग की सूची है; भुगतान से पहले प्राप्तकर्ता का सत्यापन आवश्यक है। बैंक विवरण जान-बूझकर नहीं जोड़े गए हैं।
+- गैलरी में अपलोड की गई तस्वीरें ब्राउज़र में उच्च गुणवत्ता पर compress होती हैं और responsive collage layout में अपने आप arrange होती हैं। एक साथ कई तस्वीरें चुनी जा सकती हैं।
 
 ## प्रोडक्शन नोट्स
 
-- `ADMIN_PASSWORD` हमेशा मजबूत रखें; यह सेट न हो तो एडमिन लॉगिन बंद रहता है।
+- `ADMIN_ID` (डिफ़ॉल्ट `Admin`) और `ADMIN_PASSWORD` होस्टिंग environment variables में सेट करें; password source code या PR में commit न करें। password सेट न हो तो एडमिन लॉगिन बंद रहता है।
+- ब्राउज़र back/forward पर section और scroll position restore होती है; standalone PWA में directly open होने पर back app close करने के बजाय app ke history ke andar rehta है।
 - `data/uploads` को स्थायी स्टोरेज पर रखें और उसका बैकअप लें।
 - साइट को HTTPS के पीछे चलाएँ (सत्र कुकी तब `Secure` हो जाती है)।
 - सर्वर सुरक्षा हेडर (CSP, nosniff, frame-options), लॉगिन प्रयास सीमा और पाथ ट्रैवर्सल सुरक्षा के साथ आता है।
@@ -50,7 +52,7 @@ ADMIN_PASSWORD='choose-a-strong-password' npm start
 
 यह repository Vercel पर बिना build command के static pages के रूप में deploy होती है। `vercel.json` में `public` output directory और clean URLs (`/about`, `/gallery`, आदि) सेट हैं। Vercel Project Settings में **Root Directory** repository root रखें, Framework Preset **Other** रखें और Build Command तथा Output Directory के dashboard overrides हटाएँ (या Output Directory `public` रखें)। उसके बाद branch push करके Vercel में नया deployment बनाएँ; production के लिए बदलाव production branch में merge करें। Vercel project/domain की settings तक इस repository को अपने आप access नहीं मिलता।
 
-**गैलरी की सीमा:** Vercel की filesystem स्थायी नहीं है और serverless instances में in-memory sessions साझा नहीं होते। इसलिए Vercel deployment में gallery API और admin जानबूझकर बंद हैं, ताकि तस्वीरें खोने या असुरक्षित login का जोखिम न हो। गैलरी पेज स्थिति बताता है; केवल `ADMIN_PASSWORD` सेट करने से यह काम नहीं करेगा। स्थायी object storage और serverless-compatible authentication/rate limiting जोड़ना अलग काम है। सामान्य Node server (`npm start`) पर मौजूदा local gallery पहले की तरह काम करती है; उसके uploads का स्थायी disk और backup ज़रूरी है।
+**गैलरी की सीमा:** Vercel की filesystem स्थायी नहीं है और serverless instances में in-memory sessions साझा नहीं होते। इसलिए Vercel deployment में gallery API और admin जानबूझकर बंद हैं, ताकि तस्वीरें खोने या असुरक्षित login का जोखिम न हो। गैलरी पेज स्थिति बताता है; केवल `ADMIN_ID` और `ADMIN_PASSWORD` सेट करने से यह काम नहीं करेगा। स्थायी object storage और serverless-compatible authentication/rate limiting जोड़ना अलग काम है। सामान्य Node server (`npm start`) पर मौजूदा local gallery पहले की तरह काम करती है; उसके uploads का स्थायी disk और backup ज़रूरी है।
 
 ## PWA इंस्टॉल बटन और काउंटर
 

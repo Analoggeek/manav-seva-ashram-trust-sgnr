@@ -25,8 +25,10 @@
     app.innerHTML =
       '<div class="admin-card admin-card--login">' +
       "<h2>एडमिन लॉगिन</h2>" +
-      '<p class="admin-hint admin-hint--tight">गैलरी में तस्वीरें जोड़ने के लिए पासवर्ड डालें।</p>' +
+      '<p class="admin-hint admin-hint--tight">गैलरी में तस्वीरें जोड़ने के लिए एडमिन ID और पासवर्ड डालें।</p>' +
       '<form id="login-form" method="post">' +
+      '<label for="admin-id">एडमिन ID</label>' +
+      '<input type="text" id="admin-id" autocomplete="username" required>' +
       '<label for="password">पासवर्ड</label>' +
       '<input type="password" id="password" autocomplete="current-password" required>' +
       '<button class="btn btn--solid" type="submit">लॉगिन करें</button>' +
@@ -34,6 +36,7 @@
       "</div>";
 
     var form = app.querySelector("#login-form");
+    var idInput = app.querySelector("#admin-id");
     var input = app.querySelector("#password");
 
     if (!configured) {
@@ -49,7 +52,7 @@
       fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: input.value })
+        body: JSON.stringify({ id: idInput.value.trim(), password: input.value })
       })
         .then(function (response) {
           return response.json().then(function (data) {
@@ -77,9 +80,9 @@
       "<h2>गैलरी की तस्वीरें</h2>" +
       '<button class="btn" type="button" id="logout">लॉगआउट</button>' +
       "</div>" +
-      '<label for="file">नई तस्वीर चुनें (JPEG या PNG)</label>' +
-      '<input type="file" id="file" accept="image/jpeg,image/png,image/webp">' +
-      '<p class="admin-hint admin-hint--tight">तस्वीर ब्राउज़र में ही छोटी की जाती है, इसके बाद सर्वर पर सुरक्षित रहती है। एक बार में एक तस्वीर अपलोड करें।</p>' +
+      '<label for="file">तस्वीरें चुनें (JPEG, PNG या WebP)</label>' +
+      '<input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple>' +
+      '<p class="admin-hint admin-hint--tight">एक या एक से अधिक तस्वीरें चुनें। ब्राउज़र में उच्च गुणवत्ता पर compress करके उन्हें गैलरी collage की तरह जोड़ा जाएगा।</p>' +
       '<div class="admin-grid" id="admin-gallery"></div>' +
       "</div>";
 
@@ -93,36 +96,47 @@
     });
 
     input.addEventListener("change", function () {
-      var file = input.files && input.files[0];
-      if (!file) return;
+      var files = Array.prototype.slice.call(input.files || []);
+      if (!files.length) return;
       input.disabled = true;
-      gallery.appendChild(message("तस्वीर तैयार की जा रही है…", false));
+      gallery.appendChild(message("तस्वीरें तैयार की जा रही हैं…", false));
+      var errors = [];
 
-      compress(file)
-        .then(function (dataUrl) {
-          var note = gallery.querySelector(".msg");
-          if (note) note.textContent = "अपलोड हो रही है…";
-          return fetch("/api/gallery", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ image: dataUrl })
-          }).then(function (response) {
-            return response.json().then(function (data) {
-              return { ok: response.ok, data: data };
-            });
-          });
-        })
-        .then(function (result) {
-          if (!result.ok) throw new Error(result.data.error || "तस्वीर अपलोड नहीं हो सकी।");
+      var uploadAt = function (index) {
+        if (index >= files.length) {
           input.value = "";
-          loadList(gallery);
-        })
-        .catch(function (error) {
-          var note = gallery.querySelector(".msg");
-          if (note) note.remove();
-          gallery.parentNode.insertBefore(message(error.message, true), gallery);
           input.disabled = false;
-        });
+          loadList(gallery);
+          if (errors.length) gallery.parentNode.insertBefore(message(errors.join(" "), true), gallery);
+          return;
+        }
+
+        var note = gallery.querySelector(".msg");
+        if (note) note.textContent = "तस्वीरें तैयार की जा रही हैं…";
+        compress(files[index])
+          .then(function (dataUrl) {
+            if (note) note.textContent = "अपलोड हो रही है…";
+            return fetch("/api/gallery", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ image: dataUrl })
+            }).then(function (response) {
+              return response.json().then(function (data) {
+                return { ok: response.ok, data: data };
+              });
+            });
+          })
+          .then(function (result) {
+            if (!result.ok) throw new Error(result.data.error || "तस्वीर अपलोड नहीं हो सकी।");
+            uploadAt(index + 1);
+          })
+          .catch(function (error) {
+            errors.push(error.message);
+            uploadAt(index + 1);
+          });
+      };
+
+      uploadAt(0);
     });
 
     loadList(gallery);
@@ -178,44 +192,78 @@
       });
   };
 
-  /* छवि को ब्राउज़र में छोटा करके JPEG में बदलना */
+  /* उच्च गुणवत्ता पर WebP/JPEG compression; size के लिए पहले resize करें. */
   var compress = function (file) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file);
       var img = new Image();
+      var finished = false;
 
-      img.onload = function () {
-        var maxSide = 1600;
-        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        var canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-
-        var ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      var finish = function (error, dataUrl) {
+        if (finished) return;
+        finished = true;
         URL.revokeObjectURL(url);
-
-        var quality = 0.86;
-        var dataUrl = canvas.toDataURL("image/jpeg", quality);
-
-        while (dataUrl.length * 0.75 > MAX_BYTES && quality > 0.5) {
-          quality -= 0.08;
-          dataUrl = canvas.toDataURL("image/jpeg", quality);
-        }
-
-        if (dataUrl.length * 0.75 > MAX_BYTES) {
-          reject(new Error("तस्वीर बहुत बड़ी है। कृपया छोटी तस्वीर चुनें।"));
-          return;
-        }
-
-        resolve(dataUrl);
+        if (error) reject(error);
+        else resolve(dataUrl);
       };
 
       img.onerror = function () {
-        URL.revokeObjectURL(url);
-        reject(new Error("यह फ़ाइल छवि के रूप में नहीं खुल सकी।"));
+        finish(new Error("यह फ़ाइल छवि के रूप में नहीं खुल सकी।"));
+      };
+
+      img.onload = function () {
+        try {
+          var width = img.naturalWidth || img.width;
+          var height = img.naturalHeight || img.height;
+          var longest = Math.max(width, height);
+          if (!longest) throw new Error("यह फ़ाइल छवि के रूप में नहीं खुल सकी।");
+
+          var probe = document.createElement("canvas");
+          var supportsWebP = probe.toDataURL("image/webp").indexOf("data:image/webp") === 0;
+          var type = supportsWebP ? "image/webp" : "image/jpeg";
+          var scales = [1800, 1500, 1200].map(function (side) {
+            return Math.min(1, side / longest);
+          });
+          var qualities = [0.92, 0.88, 0.82];
+
+          var render = function (scale, quality) {
+            var canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+            var ctx = canvas.getContext("2d");
+            if (!ctx) throw new Error("तस्वीर तैयार नहीं हो सकी।");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL(type, quality);
+          };
+          var fits = function (dataUrl) { return dataUrl.length * 0.75 <= MAX_BYTES; };
+
+          var tryQualities = function (qualityIndex) {
+            var dataUrl = render(scales[scales.length - 1], qualities[qualityIndex]);
+            if (fits(dataUrl)) {
+              finish(null, dataUrl);
+            } else if (qualityIndex < qualities.length - 1) {
+              tryQualities(qualityIndex + 1);
+            } else {
+              finish(new Error("तस्वीर बहुत बड़ी है। कृपया छोटी तस्वीर चुनें।"));
+            }
+          };
+          var tryScales = function (scaleIndex) {
+            var dataUrl = render(scales[scaleIndex], qualities[0]);
+            if (fits(dataUrl)) {
+              finish(null, dataUrl);
+            } else if (scaleIndex < scales.length - 1) {
+              tryScales(scaleIndex + 1);
+            } else {
+              tryQualities(0);
+            }
+          };
+
+          tryScales(0);
+        } catch (error) {
+          finish(error);
+        }
       };
 
       img.src = url;
