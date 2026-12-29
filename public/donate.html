@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>सहयोग करें — मानव सेवा आश्रम ट्रस्ट, श्रीगंगानगर</title>
-<meta name="description" content="मानव सेवा आश्रम ट्रस्ट की सेवा में आर्थिक सहयोग, सामग्री सहयोग, स्वयंसेवा या सामूहिक विवाह के माध्यम से जुड़ें। भुगतान से पहले सत्यापित जानकारी लें।">
+<meta name="description" content="मानव सेवा आश्रम ट्रस्ट, श्रीगंगानगर को UPI ID या QR कोड से आर्थिक सहयोग करें। भुगतान से पहले प्राप्तकर्ता का सत्यापन करें।">
 <meta name="theme-color" content="#7c1436">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="hi_IN">
 <meta property="og:title" content="सहयोग करें — मानव सेवा आश्रम ट्रस्ट">
-<meta property="og:description" content="आर्थिक सहयोग, सामग्री, समय या सामूहिक विवाह — सेवा में जुड़ने के चार रास्ते।">
+<meta property="og:description" content="UPI ID कॉपी करें या QR कोड स्कैन करके ट्रस्ट को आर्थिक सहयोग दें।">
 <meta property="og:image" content="/trust-banner.jpg">
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
 <link rel="icon" href="/favicon-64.png" sizes="64x64">
@@ -57,88 +57,40 @@
     <div class="wrap">
       <p class="breadcrumb"><a href="/">होम</a> <span aria-hidden="true">/</span> सहयोग</p>
       <h1>आपका सहयोग, <em>किसी का सहारा।</em></h1>
-      <p>अस्पताल के निर्माण से लेकर रोज़ की दवाइयों और भोजन तक — हर सहयोग सीधे सेवा में लगता है। सहयोग का कोई भी रास्ता छोटा नहीं होता।</p>
+      <p>QR कोड स्कैन करें या UPI ID कॉपी करके आर्थिक सहयोग करें।</p>
     </div>
   </section>
 
-  <section class="content">
+  <section class="content donation-content" aria-labelledby="donation-title">
     <div class="wrap">
-      <div class="split">
-        <div>
-          <p class="eyebrow">सहयोग के रास्ते</p>
-          <h2>मदद के चार <em>तरीके।</em></h2>
-          <p>ट्रस्ट की जरूरतें समय के साथ बदलती रहती हैं — कभी निर्माण सामग्री, कभी दवाइयाँ, कभी स्वयंसेवकों का समय। नीचे दिए विकल्पों में से जो आपके लिए संभव हो, उस पर ट्रस्ट से बात कीजिए।</p>
-        </div>
-        <div class="pullquote">
-          <p>“छोटा या बड़ा सहयोग नहीं होता — बस नियत का साथ होता है।”</p>
-          <footer>ट्रस्ट</footer>
-        </div>
-      </div>
+      <div class="donation-qr" id="donation-qr">
+        <div class="donation-qr__copy">
+          <p class="eyebrow">आर्थिक सहयोग</p>
+          <h2 id="donation-title">UPI से आर्थिक सहयोग</h2>
+          <p>QR कोड स्कैन करें या नीचे दी गई UPI ID कॉपी करके भुगतान करें।</p>
 
-      <div class="ways">
-        <article class="way">
-          <span class="num">01</span>
-          <h3>आर्थिक सहयोग</h3>
-          <p>अस्पताल निर्माण, दवाइयों, भोजन और रख-रखाव में सहयोग। भुगतान करने से पहले ट्रस्ट से सत्यापित विवरण अवश्य लें।</p>
-        </article>
-        <article class="way">
-          <span class="num">02</span>
-          <h3>सामग्री सहयोग</h3>
-          <p>राशन, दवाइयाँ, कपड़े, बिस्तर, व्हीलचेयर, सफाई का सामान आदि। सामग्री भेजने या लाने से पहले फोन पर जरूरत की पुष्टि करें।</p>
-        </article>
-        <article class="way">
-          <span class="num">03</span>
-          <h3>सेवा और समय</h3>
-          <p>डॉक्टर, नर्स, फिजियोथेरेपिस्ट, शिक्षक, तकनीशियन और स्वयंसेवकों का सहयोग सदैव उपयोगी रहता है।</p>
-        </article>
-        <article class="way">
-          <span class="num">04</span>
-          <h3>सामूहिक विवाह</h3>
-          <p>आर्थिक रूप से कमजोर परिवारों की बेटियों के लिए आयोजित सामूहिक विवाह में सहयोग दें या जरूरतमंद परिवार को जानकारी दें।</p>
-        </article>
+          <div class="donation-upi">
+            <span class="donation-upi__label">प्राप्तकर्ता</span>
+            <strong class="donation-upi__recipient" dir="ltr">MANAV SEVA ASHRAM SRIGANGANAGAR</strong>
+            <span class="donation-upi__label">UPI ID</span>
+            <code class="donation-upi__id" dir="ltr">manavseva888@sbi</code>
+            <div class="donation-actions">
+              <button class="btn btn--solid" type="button" data-copy-upi="manavseva888@sbi">UPI ID कॉपी करें</button>
+              <a class="btn" href="/contact">ट्रस्ट से संपर्क करें</a>
+            </div>
+            <span class="donation-upi__status" role="status" aria-live="polite"></span>
+          </div>
+
+          <p class="donation-qr__hint"><a href="/donation-qr.png" target="_blank" rel="noopener noreferrer">QR कोड बड़ा करके देखें</a></p>
+        </div>
+        <a class="donation-qr__image" href="/donation-qr.png" target="_blank" rel="noopener noreferrer" aria-label="QR कोड बड़ा करके देखें">
+          <img src="/donation-qr.png" width="650" height="650" alt="मानव सेवा आश्रम ट्रस्ट, श्रीगंगानगर का QR कोड">
+        </a>
       </div>
 
       <div class="notice-box">
         <strong>भुगतान से पहले सत्यापन करें</strong>
-        <p>वर्तमान में ऑनलाइन भुगतान की जानकारी इस वेबसाइट पर उपलब्ध नहीं है। कृपया ट्रस्ट के अधिकृत पदाधिकारी से सीधे बात करके ही भुगतान करें। किसी अज्ञात खाते, नंबर या लिंक से प्राप्त माँग को प्रामाणिक न मानें।</p>
-      </div>
-
-      <div class="split split--spaced">
-        <div>
-          <p class="eyebrow">सहयोग से जुड़ी बातचीत</p>
-          <h2>सीधे ट्रस्ट से <em>संपर्क करें।</em></h2>
-          <p>दान की प्रक्रिया, सामग्री की जरूरत या स्वयंसेवा से जुड़ी किसी भी बात के लिए नीचे दिए नंबरों पर संपर्क करें। मुलाकात से पहले समय ले लें, ताकि आपको परेशानी न हो।</p>
-          <div class="contact-list">
-            <div class="contact-row"><b>अमरिंदर सिंह, प्रधान</b><a href="tel:+919461261888">94612&nbsp;61888</a></div>
-            <div class="contact-row"><b>कमल नारंग, कोषाध्यक्ष</b><a href="tel:+919352777888">93527&nbsp;77888</a></div>
-            <div class="contact-row"><b>गुरप्रीत सिंह, संरक्षक</b><a href="tel:+916283182927">62831&nbsp;82927</a></div>
-          </div>
-          <p class="cta-inline"><a class="btn" href="/contact">संपर्क पेज देखें</a></p>
-        </div>
-        <div class="fact-panel fact-panel--static">
-          <h2>अकसर पूछी जाने वाली बातें</h2>
-          <dl>
-            <dt>क्या मैं सामग्री भेज सकता/सकती हूँ?</dt>
-            <dd>हाँ। लेकिन पहले फोन पर बताएँ कि क्या भेजना है — ताकि जरूरत और भंडारण की व्यवस्था की जा सके।</dd>
-            <dt>क्या स्वयंसेवा के लिए पंजीकरण जरूरी है?</dt>
-            <dd>इसके लिए पहले ट्रस्ट से बात कीजिए — अपनी रुचि और उपलब्ध समय बताइए; आगे की जानकारी पदाधिकारी देंगे।</dd>
-            <dt>दान की जानकारी कैसे मिलेगी?</dt>
-            <dd>कोषाध्यक्ष या प्रधान से संपर्क करें। भुगतान या सामग्री से जुड़ी हर बात की पुष्टि सीधे ट्रस्ट से करें।</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="cta-band">
-    <div class="wrap cta-inner">
-      <div>
-        <h2>सेवा में समय देना भी दान है।</h2>
-        <p>अपने शहर में इस तरह के काम में रुचि रखने वाले लोगों को इस पहल से जोड़िए।</p>
-      </div>
-      <div class="phones">
-        <a href="tel:+919461261888">94612&nbsp;61888</a>
-        <a href="/about#event">13 दिसंबर का आयोजन</a>
+        <p>भुगतान से पहले प्राप्तकर्ता का नाम जाँचें। संदेह होने पर ट्रस्ट से संपर्क करें।</p>
       </div>
     </div>
   </section>

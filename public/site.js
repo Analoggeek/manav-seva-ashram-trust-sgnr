@@ -156,6 +156,55 @@
       });
   }
 
+  /* ------------------------------------------------------------- donation */
+  var upiCopyButton = document.querySelector("[data-copy-upi]");
+
+  if (upiCopyButton) {
+    var upiCopyStatus = upiCopyButton.closest(".donation-upi").querySelector(".donation-upi__status");
+
+    var upiCopyFallback = function (text) {
+      var field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.left = "-9999px";
+      document.body.appendChild(field);
+      field.select();
+      var copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (error) {}
+      document.body.removeChild(field);
+      upiCopyButton.focus();
+      return copied;
+    };
+
+    var upiCopySuccess = function () {
+      if (upiCopyStatus) upiCopyStatus.textContent = "UPI ID कॉपी हो गई";
+    };
+    var upiCopyFailure = function () {
+      if (upiCopyStatus) upiCopyStatus.textContent = "कॉपी नहीं हो सकी — कृपया UPI ID मैन्युअल कॉपी करें";
+    };
+
+    upiCopyButton.addEventListener("click", function () {
+      var upiId = upiCopyButton.getAttribute("data-copy-upi");
+      var useFallback = function () {
+        if (upiCopyFallback(upiId)) upiCopySuccess();
+        else upiCopyFailure();
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          navigator.clipboard.writeText(upiId).then(upiCopySuccess, useFallback);
+        } catch (error) {
+          useFallback();
+        }
+      } else {
+        useFallback();
+      }
+    });
+  }
+
   /* --------------------------------------------------------- service worker */
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
