@@ -6,7 +6,7 @@
 
 - Node.js 18+ (कोई बाहरी npm निर्भरता नहीं)
 - स्थिर HTML पेज + `style.css` + थोड़ी-सी JavaScript
-- गैलरी के लिए छोटा JSON API; अपलोड `data/uploads` में सुरक्षित रहते हैं
+- गैलरी के लिए छोटा JSON API; Vercel और GitHub-enabled local server में अपलोड GitHub के `public/uploads` directory में, otherwise स्थानीय `data/uploads` में रहते हैं
 - फ़ॉन्ट Google Fonts से (Tiro Devanagari Hindi, Mukta); नेटवर्क उपलब्ध न हो तो सिस्टम फ़ॉन्ट इस्तेमाल होते हैं
 
 ## चलाना
@@ -52,7 +52,7 @@ ADMIN_ID='Admin' ADMIN_PASSWORD='choose-a-strong-password' npm start
 
 यह repository Vercel पर बिना build command के static pages के रूप में deploy होती है। `vercel.json` में `public` output directory और clean URLs (`/about`, `/gallery`, आदि) सेट हैं। Vercel Project Settings में **Root Directory** repository root रखें, Framework Preset **Other** रखें और Build Command तथा Output Directory के dashboard overrides हटाएँ (या Output Directory `public` रखें)। उसके बाद branch push करके Vercel में नया deployment बनाएँ; production के लिए बदलाव production branch में merge करें। Vercel project/domain की settings तक इस repository को अपने आप access नहीं मिलता।
 
-**गैलरी की सीमा:** Vercel की filesystem स्थायी नहीं है और serverless instances में in-memory sessions साझा नहीं होते। इसलिए Vercel deployment में gallery API और admin जानबूझकर बंद हैं, ताकि तस्वीरें खोने या असुरक्षित login का जोखिम न हो। गैलरी पेज स्थिति बताता है; केवल `ADMIN_ID` और `ADMIN_PASSWORD` सेट करने से यह काम नहीं करेगा। स्थायी object storage और serverless-compatible authentication/rate limiting जोड़ना अलग काम है। सामान्य Node server (`npm start`) पर मौजूदा local gallery पहले की तरह काम करती है; उसके uploads का स्थायी disk और backup ज़रूरी है।
+**Vercel गैलरी और GitHub:** Vercel deployment में admin uploads GitHub Contents API के through repository के `public/uploads` directory में commit होते हैं। Admin browser को GitHub write token कभी नहीं दिया जाता; upload same-origin `/api/gallery` route से serverless function होकर GitHub जाता है। GitHub repository की Contents read/write permission वाली server-side GitHub integration/token को Vercel Environment Variables में `GITHUB_TOKEN` के रूप में secure configuration करनी होगी। `GITHUB_REPO` (`owner/repository`) और `GITHUB_BRANCH` (`main`) plain settings के रूप में सेट करें। Token, password या अन्य credentials चैट, source code या PR में साझा न करें। GitHub branch protection या token permission से upload fail हो तो gallery fail-closed रहती है। Images के raw GitHub URLs browser में load होते हैं, इसलिए CSP में `raw.githubusercontent.com` allowed है। GitHub commit के बाद Vercel Git integration नया deployment बनाती है। सामान्य Node server (`npm start`) पर डिफ़ॉल्ट local gallery पहले की तरह `data/uploads` इस्तेमाल करती है; `GITHUB_TOKEN`, `GITHUB_REPO` और `GITHUB_BRANCH` सेट होने पर वही GitHub store इस्तेमाल होता है. उसके uploads का स्थायी disk और backup ज़रूरी है.
 
 ## PWA इंस्टॉल बटन और काउंटर
 

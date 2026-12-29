@@ -13,8 +13,20 @@
       "destination": "/api/status?route=session"
     },
     {
+      "source": "/api/login",
+      "destination": "/api/status?route=login"
+    },
+    {
+      "source": "/api/logout",
+      "destination": "/api/status?route=logout"
+    },
+    {
       "source": "/api/gallery",
       "destination": "/api/status?route=gallery"
+    },
+    {
+      "source": "/api/gallery/:id",
+      "destination": "/api/status?route=galleryItem&id=:id"
     },
     {
       "source": "/api/:path*",
@@ -43,7 +55,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+          "value": "default-src 'self'; img-src 'self' data: https://raw.githubusercontent.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
         }
       ]
     }

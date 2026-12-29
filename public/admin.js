@@ -39,9 +39,12 @@
     var idInput = app.querySelector("#admin-id");
     var input = app.querySelector("#password");
 
-    if (!configured) {
+    if (!configured || storageUnavailable) {
       form.querySelector("button").disabled = true;
-      form.appendChild(message(storageUnavailable ? "Vercel पर गैलरी के लिए स्थायी स्टोरेज अभी सेट नहीं है। इसलिए एडमिन पैनल उपलब्ध नहीं है।" : "सर्वर पर एडमिन पासवर्ड सेट नहीं है। कृपया होस्टिंग में ADMIN_PASSWORD सेट करें।", true));
+      var setupMessage = !configured
+        ? "सर्वर पर एडमिन पासवर्ड सेट नहीं है। कृपया होस्टिंग में ADMIN_PASSWORD सेट करें।"
+        : "Vercel पर गैलरी के लिए स्थायी स्टोरेज अभी सेट नहीं है। इसलिए एडमिन पैनल उपलब्ध नहीं है।";
+      form.appendChild(message(setupMessage, true));
       return;
     }
 
@@ -149,7 +152,10 @@
 
     fetch("/api/gallery", { headers: { Accept: "application/json" } })
       .then(function (response) {
-        return response.json();
+        return response.json().then(function (data) {
+          if (!response.ok) throw new Error(data.error || "तस्वीरों की सूची लोड नहीं हो सकी।");
+          return data;
+        });
       })
       .then(function (images) {
         var input = app.querySelector("#file");
@@ -275,7 +281,7 @@
       return response.json();
     })
     .then(function (data) {
-      if (data.authenticated) panelView();
+      if (data.authenticated && !data.storageUnavailable) panelView();
       else loginView(Boolean(data.configured), Boolean(data.storageUnavailable));
     })
     .catch(function () {
